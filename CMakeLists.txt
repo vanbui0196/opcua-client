@@ -4,6 +4,8 @@ project(ClientOpcUa VERSION 1.0.0
     LANGUAGES C CXX        
 )
 
+set(BUILD_OUT_NAME "client")
+
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED TRUE)
 
@@ -24,9 +26,9 @@ add_subdirectory(KeyCertParser)
 add_subdirectory(mldsa)
 
 
-add_executable(evaluation test.cpp)
-target_link_libraries(evaluation PRIVATE open62541::open62541)
-target_link_libraries(evaluation PRIVATE open62541pp::open62541pp)
-target_link_libraries(evaluation PRIVATE OpenSSL::Crypto OpenSSL::SSL)
-target_link_libraries(evaluation PRIVATE CertParser)
-target_link_libraries(evaluation PRIVATE mldsa_mode5)
+add_executable(${BUILD_OUT_NAME} test.cpp)
+target_link_libraries(${BUILD_OUT_NAME} PRIVATE open62541::open62541)
+target_link_libraries(${BUILD_OUT_NAME} PRIVATE open62541pp::open62541pp)
+target_link_libraries(${BUILD_OUT_NAME} PRIVATE OpenSSL::Crypto OpenSSL::SSL)
+target_link_libraries(${BUILD_OUT_NAME} PRIVATE CertParser)
+target_link_libraries(${BUILD_OUT_NAME} PRIVATE mldsa_mode5)

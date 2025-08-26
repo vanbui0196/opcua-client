@@ -13,12 +13,12 @@ mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/stream.cpp.o: \
  /usr/include/bits/types.h /usr/include/bits/typesizes.h \
  /usr/include/bits/time64.h /usr/include/bits/wchar.h \
  /usr/include/bits/stdint-intn.h /usr/include/bits/stdint-uintn.h \
- /usr/include/bits/stdint-least.h /usr/include/c++/15.2.1/cstdint \
+ /usr/include/bits/stdint-least.h /usr/include/c++/15.2.1/array \
+ /usr/include/c++/15.2.1/compare /usr/include/c++/15.2.1/bits/version.h \
  /usr/include/c++/15.2.1/x86_64-pc-linux-gnu/bits/c++config.h \
  /usr/include/c++/15.2.1/x86_64-pc-linux-gnu/bits/os_defines.h \
  /usr/include/c++/15.2.1/x86_64-pc-linux-gnu/bits/cpu_defines.h \
- /usr/include/c++/15.2.1/pstl/pstl_config.h /usr/include/c++/15.2.1/array \
- /usr/include/c++/15.2.1/compare /usr/include/c++/15.2.1/bits/version.h \
+ /usr/include/c++/15.2.1/pstl/pstl_config.h \
  /usr/include/c++/15.2.1/concepts /usr/include/c++/15.2.1/type_traits \
  /usr/include/c++/15.2.1/initializer_list \
  /usr/include/c++/15.2.1/bits/functexcept.h \
@@ -43,7 +43,7 @@ mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/stream.cpp.o: \
  /usr/include/c++/15.2.1/debug/debug.h \
  /usr/include/c++/15.2.1/bits/predefined_ops.h \
  /usr/include/c++/15.2.1/bit /usr/include/c++/15.2.1/bits/range_access.h \
- /usr/include/c++/15.2.1/vector \
+ /usr/include/c++/15.2.1/cstdint /usr/include/c++/15.2.1/vector \
  /usr/include/c++/15.2.1/bits/requires_hosted.h \
  /usr/include/c++/15.2.1/bits/allocator.h \
  /usr/include/c++/15.2.1/x86_64-pc-linux-gnu/bits/c++allocator.h \
@@ -69,5 +69,4 @@ mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/stream.cpp.o: \
  /usr/include/c++/15.2.1/bits/uses_allocator.h \
  /usr/include/c++/15.2.1/bits/uses_allocator_args.h \
  /usr/include/c++/15.2.1/tuple /usr/include/c++/15.2.1/bits/ranges_util.h \
- /home/vanbu/Desktop/clien_opcua/mldsa/include/constant.h \
- /home/vanbu/Desktop/clien_opcua/mldsa/include/config.h
+ /home/vanbu/Desktop/clien_opcua/mldsa/include/constant.h

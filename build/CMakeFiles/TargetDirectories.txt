@@ -1,4 +1,4 @@
-/home/vanbu/Desktop/clien_opcua/build/CMakeFiles/evaluation.dir
+/home/vanbu/Desktop/clien_opcua/build/CMakeFiles/client.dir
 /home/vanbu/Desktop/clien_opcua/build/CMakeFiles/edit_cache.dir
 /home/vanbu/Desktop/clien_opcua/build/CMakeFiles/rebuild_cache.dir
 /home/vanbu/Desktop/clien_opcua/build/KeyCertParser/CMakeFiles/edit_cache.dir

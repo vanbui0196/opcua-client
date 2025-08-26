@@ -4,7 +4,8 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${workspaceFolder}/KeyCertParser/CertParser/*"
+                "${workspaceFolder}/KeyCertParser/CertParser/**",
+                "${workspaceFolder}/mldsa/**"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/clang",

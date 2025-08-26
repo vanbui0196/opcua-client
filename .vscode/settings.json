@@ -83,6 +83,11 @@
         "typeinfo": "cpp",
         "valarray": "cpp",
         "span_ext": "cpp",
-        "util": "cpp"
+        "util": "cpp",
+        "strstream": "cpp",
+        "bitset": "cpp",
+        "forward_list": "cpp",
+        "stack": "cpp",
+        "*.inc": "cpp"
     }
 }
