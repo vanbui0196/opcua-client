@@ -1,0 +1,2 @@
+/usr/bin/ar qc libCertParser.a CMakeFiles/CertParser.dir/cert_parser.cpp.o
+/usr/bin/ranlib libCertParser.a

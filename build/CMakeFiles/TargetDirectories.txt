@@ -1,0 +1,16 @@
+/home/vanbu/Desktop/clien_opcua/build/CMakeFiles/evaluation.dir
+/home/vanbu/Desktop/clien_opcua/build/CMakeFiles/edit_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/CMakeFiles/rebuild_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/CMakeFiles/edit_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/CMakeFiles/rebuild_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/CertParser/CMakeFiles/CertParser.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/CertParser/CMakeFiles/edit_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/CertParser/CMakeFiles/rebuild_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/KeyParser/CMakeFiles/KeyParser.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/KeyParser/CMakeFiles/edit_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/KeyCertParser/KeyParser/CMakeFiles/rebuild_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/mldsa/CMakeFiles/mldsa_mode2.dir
+/home/vanbu/Desktop/clien_opcua/build/mldsa/CMakeFiles/mldsa_mode3.dir
+/home/vanbu/Desktop/clien_opcua/build/mldsa/CMakeFiles/mldsa_mode5.dir
+/home/vanbu/Desktop/clien_opcua/build/mldsa/CMakeFiles/edit_cache.dir
+/home/vanbu/Desktop/clien_opcua/build/mldsa/CMakeFiles/rebuild_cache.dir

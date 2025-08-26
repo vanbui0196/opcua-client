@@ -1,0 +1,186 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						4
+					],
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "KeyCertParser",
+					"childIndexes" : 
+					[
+						2,
+						3
+					],
+					"jsonFile" : "directory-KeyCertParser-Debug-3ab316c3b479e76545c2.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "KeyCertParser"
+				},
+				{
+					"build" : "KeyCertParser/CertParser",
+					"jsonFile" : "directory-KeyCertParser.CertParser-Debug-769e67d5cc88db754ebc.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 1,
+					"source" : "KeyCertParser/CertParser",
+					"targetIndexes" : 
+					[
+						0
+					]
+				},
+				{
+					"build" : "KeyCertParser/KeyParser",
+					"jsonFile" : "directory-KeyCertParser.KeyParser-Debug-6bfa44cf5822d3d58b17.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 1,
+					"source" : "KeyCertParser/KeyParser",
+					"targetIndexes" : 
+					[
+						1
+					]
+				},
+				{
+					"build" : "mldsa",
+					"jsonFile" : "directory-mldsa-Debug-f9805e13dc29880350d1.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "mldsa",
+					"targetIndexes" : 
+					[
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0,
+						4
+					],
+					"name" : "ClientOpcUa",
+					"targetIndexes" : 
+					[
+						2,
+						3,
+						4,
+						5
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						1,
+						2,
+						3
+					],
+					"name" : "CertKeyParser",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 2,
+					"id" : "CertParser::@a5c798ceff1dabeaa8e2",
+					"jsonFile" : "target-CertParser-Debug-a8bb88fac5d9c8b9efd6.json",
+					"name" : "CertParser",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "KeyParser::@a91b11f517e3c43bb98b",
+					"jsonFile" : "target-KeyParser-Debug-7b1c8708c552fb50861b.json",
+					"name" : "KeyParser",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "evaluation::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-evaluation-Debug-6de3734c3a3f93a028c5.json",
+					"name" : "evaluation",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "mldsa_mode2::@a194d02a16f9223adfe6",
+					"jsonFile" : "target-mldsa_mode2-Debug-d227901fcd82a277de30.json",
+					"name" : "mldsa_mode2",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "mldsa_mode3::@a194d02a16f9223adfe6",
+					"jsonFile" : "target-mldsa_mode3-Debug-5c523c6c862692578187.json",
+					"name" : "mldsa_mode3",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "mldsa_mode5::@a194d02a16f9223adfe6",
+					"jsonFile" : "target-mldsa_mode5-Debug-f254bf418dbb11d9ab2f.json",
+					"name" : "mldsa_mode5",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/vanbu/Desktop/clien_opcua/out/build/build",
+		"source" : "/home/vanbu/Desktop/clien_opcua"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 8
+	}
+}

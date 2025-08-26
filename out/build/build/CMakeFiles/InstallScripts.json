@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/vanbu/Desktop/clien_opcua/out/build/build/cmake_install.cmake",
+		"/home/vanbu/Desktop/clien_opcua/out/build/build/KeyCertParser/cmake_install.cmake",
+		"/home/vanbu/Desktop/clien_opcua/out/build/build/KeyCertParser/CertParser/cmake_install.cmake",
+		"/home/vanbu/Desktop/clien_opcua/out/build/build/KeyCertParser/KeyParser/cmake_install.cmake",
+		"/home/vanbu/Desktop/clien_opcua/out/build/build/mldsa/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
