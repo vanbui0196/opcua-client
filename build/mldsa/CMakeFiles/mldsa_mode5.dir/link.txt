@@ -1,2 +1,0 @@
-/usr/bin/ar qc libmldsa_mode5.a CMakeFiles/mldsa_mode5.dir/source/mldsa.cpp.o CMakeFiles/mldsa_mode5.dir/source/poly_algo.cpp.o CMakeFiles/mldsa_mode5.dir/source/utils.cpp.o CMakeFiles/mldsa_mode5.dir/ref/source/stream.cpp.o CMakeFiles/mldsa_mode5.dir/ref/source/fips202.c.o
-/usr/bin/ranlib libmldsa_mode5.a

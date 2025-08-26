@@ -150,15 +150,11 @@ KeyCertParser/KeyParser/clean: KeyCertParser/KeyParser/CMakeFiles/KeyParser.dir/
 # Directory level rules for directory mldsa
 
 # Recursive "all" directory target.
-mldsa/all: mldsa/CMakeFiles/mldsa_mode2.dir/all
-mldsa/all: mldsa/CMakeFiles/mldsa_mode3.dir/all
-mldsa/all: mldsa/CMakeFiles/mldsa_mode5.dir/all
+mldsa/all: mldsa/CMakeFiles/mldsa.dir/all
 .PHONY : mldsa/all
 
 # Recursive "codegen" directory target.
-mldsa/codegen: mldsa/CMakeFiles/mldsa_mode2.dir/codegen
-mldsa/codegen: mldsa/CMakeFiles/mldsa_mode3.dir/codegen
-mldsa/codegen: mldsa/CMakeFiles/mldsa_mode5.dir/codegen
+mldsa/codegen: mldsa/CMakeFiles/mldsa.dir/codegen
 .PHONY : mldsa/codegen
 
 # Recursive "preinstall" directory target.
@@ -166,9 +162,7 @@ mldsa/preinstall:
 .PHONY : mldsa/preinstall
 
 # Recursive "clean" directory target.
-mldsa/clean: mldsa/CMakeFiles/mldsa_mode2.dir/clean
-mldsa/clean: mldsa/CMakeFiles/mldsa_mode3.dir/clean
-mldsa/clean: mldsa/CMakeFiles/mldsa_mode5.dir/clean
+mldsa/clean: mldsa/CMakeFiles/mldsa.dir/clean
 .PHONY : mldsa/clean
 
 #=============================================================================
@@ -176,7 +170,7 @@ mldsa/clean: mldsa/CMakeFiles/mldsa_mode5.dir/clean
 
 # All Build rule for target.
 CMakeFiles/client.dir/all: KeyCertParser/CertParser/CMakeFiles/CertParser.dir/all
-CMakeFiles/client.dir/all: mldsa/CMakeFiles/mldsa_mode5.dir/all
+CMakeFiles/client.dir/all: mldsa/CMakeFiles/mldsa.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=5,6 "Built target client"
@@ -184,7 +178,7 @@ CMakeFiles/client.dir/all: mldsa/CMakeFiles/mldsa_mode5.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/client.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 10
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 6
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/client.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 0
 .PHONY : CMakeFiles/client.dir/rule
@@ -269,100 +263,36 @@ KeyCertParser/KeyParser/CMakeFiles/KeyParser.dir/clean:
 .PHONY : KeyCertParser/KeyParser/CMakeFiles/KeyParser.dir/clean
 
 #=============================================================================
-# Target rules for target mldsa/CMakeFiles/mldsa_mode2.dir
+# Target rules for target mldsa/CMakeFiles/mldsa.dir
 
 # All Build rule for target.
-mldsa/CMakeFiles/mldsa_mode2.dir/all:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/depend
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=7,8,9,10,11,12 "Built target mldsa_mode2"
-.PHONY : mldsa/CMakeFiles/mldsa_mode2.dir/all
+mldsa/CMakeFiles/mldsa.dir/all:
+	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/depend
+	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=7,8 "Built target mldsa"
+.PHONY : mldsa/CMakeFiles/mldsa.dir/all
 
 # Build rule for subdir invocation for target.
-mldsa/CMakeFiles/mldsa_mode2.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 6
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa_mode2.dir/all
+mldsa/CMakeFiles/mldsa.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 0
-.PHONY : mldsa/CMakeFiles/mldsa_mode2.dir/rule
+.PHONY : mldsa/CMakeFiles/mldsa.dir/rule
 
 # Convenience name for target.
-mldsa_mode2: mldsa/CMakeFiles/mldsa_mode2.dir/rule
-.PHONY : mldsa_mode2
+mldsa: mldsa/CMakeFiles/mldsa.dir/rule
+.PHONY : mldsa
 
 # codegen rule for target.
-mldsa/CMakeFiles/mldsa_mode2.dir/codegen:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=7,8,9,10,11,12 "Finished codegen for target mldsa_mode2"
-.PHONY : mldsa/CMakeFiles/mldsa_mode2.dir/codegen
+mldsa/CMakeFiles/mldsa.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=7,8 "Finished codegen for target mldsa"
+.PHONY : mldsa/CMakeFiles/mldsa.dir/codegen
 
 # clean rule for target.
-mldsa/CMakeFiles/mldsa_mode2.dir/clean:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/clean
-.PHONY : mldsa/CMakeFiles/mldsa_mode2.dir/clean
-
-#=============================================================================
-# Target rules for target mldsa/CMakeFiles/mldsa_mode3.dir
-
-# All Build rule for target.
-mldsa/CMakeFiles/mldsa_mode3.dir/all:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/depend
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=13,14,15,16,17,18 "Built target mldsa_mode3"
-.PHONY : mldsa/CMakeFiles/mldsa_mode3.dir/all
-
-# Build rule for subdir invocation for target.
-mldsa/CMakeFiles/mldsa_mode3.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 6
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa_mode3.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 0
-.PHONY : mldsa/CMakeFiles/mldsa_mode3.dir/rule
-
-# Convenience name for target.
-mldsa_mode3: mldsa/CMakeFiles/mldsa_mode3.dir/rule
-.PHONY : mldsa_mode3
-
-# codegen rule for target.
-mldsa/CMakeFiles/mldsa_mode3.dir/codegen:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=13,14,15,16,17,18 "Finished codegen for target mldsa_mode3"
-.PHONY : mldsa/CMakeFiles/mldsa_mode3.dir/codegen
-
-# clean rule for target.
-mldsa/CMakeFiles/mldsa_mode3.dir/clean:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/clean
-.PHONY : mldsa/CMakeFiles/mldsa_mode3.dir/clean
-
-#=============================================================================
-# Target rules for target mldsa/CMakeFiles/mldsa_mode5.dir
-
-# All Build rule for target.
-mldsa/CMakeFiles/mldsa_mode5.dir/all:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/depend
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=19,20,21,22,23,24 "Built target mldsa_mode5"
-.PHONY : mldsa/CMakeFiles/mldsa_mode5.dir/all
-
-# Build rule for subdir invocation for target.
-mldsa/CMakeFiles/mldsa_mode5.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 6
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa_mode5.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/vanbu/Desktop/clien_opcua/build/CMakeFiles 0
-.PHONY : mldsa/CMakeFiles/mldsa_mode5.dir/rule
-
-# Convenience name for target.
-mldsa_mode5: mldsa/CMakeFiles/mldsa_mode5.dir/rule
-.PHONY : mldsa_mode5
-
-# codegen rule for target.
-mldsa/CMakeFiles/mldsa_mode5.dir/codegen:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/vanbu/Desktop/clien_opcua/build/CMakeFiles --progress-num=19,20,21,22,23,24 "Finished codegen for target mldsa_mode5"
-.PHONY : mldsa/CMakeFiles/mldsa_mode5.dir/codegen
-
-# clean rule for target.
-mldsa/CMakeFiles/mldsa_mode5.dir/clean:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/clean
-.PHONY : mldsa/CMakeFiles/mldsa_mode5.dir/clean
+mldsa/CMakeFiles/mldsa.dir/clean:
+	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/clean
+.PHONY : mldsa/CMakeFiles/mldsa.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

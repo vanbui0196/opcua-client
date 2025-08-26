@@ -18,7 +18,9 @@
 #include <vector>
 
 #include "cert_parser.h"
+extern "C" {
 #include "fips202.h"
+}
 #include "mldsa.h"
 
 using namespace std::literals;

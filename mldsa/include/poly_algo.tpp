@@ -1,6 +1,3 @@
-
-#include "mldsa.h"
-
 static constexpr int32_t zetas[] = {
     0,        25847,    -2608894, -518909,  237124,   -777960,  -876248,
     466468,   1826347,  2353451,  -359251,  -2091905, 3119733,  -2884855,
@@ -105,7 +102,7 @@ void MLDSA<ParamSet>::Polynomial::fill(int32_t value) {
 template <class ParamSet>
 void MLDSA<ParamSet>::Polynomial::reduced() {
     for (auto& element : this->_coeffs) {
-        element = reduce32(element);
+        element = MLDSA<ParamSet>::reduce32(element);
     }
 }
 
@@ -117,7 +114,7 @@ void MLDSA<ParamSet>::Polynomial::reduced() {
 template <class ParamSet>
 void MLDSA<ParamSet>::Polynomial::negative_add_Q() {
     for (auto& element : this->_coeffs) {
-        element = caddq(element);
+        element = MLDSA<ParamSet>::caddq(element);
     }
 }
 
@@ -145,7 +142,8 @@ void MLDSA<ParamSet>::Polynomial::power2round(
     MLDSA::Polynomial& lowbits_poly, MLDSA::Polynomial& highbits_poly) {
     for (auto i = 0; i < ParamSet::N; i++) {
         // Decompose the coefficient into 2 part
-        std::pair<int32_t, int32_t> temp = power2round(this->_coeffs.at(i));
+        std::pair<int32_t, int32_t> temp =
+            MLDSA<ParamSet>::power2round(this->_coeffs.at(i));
 
         // put the value into the reference
         lowbits_poly.set_value(i, temp.first);
@@ -166,7 +164,8 @@ void MLDSA<ParamSet>::Polynomial::decompose(MLDSA::Polynomial& lowbits_poly,
                                             MLDSA::Polynomial& highbits_poly) {
     for (auto i = 0; i < ParamSet::N; i++) {
         // Decompose the coefficient into 2 part
-        std::pair<int32_t, int32_t> temp = decompose(this->_coeffs.at(i));
+        std::pair<int32_t, int32_t> temp =
+            MLDSA<ParamSet>::decompose(this->_coeffs.at(i));
 
         // put the value into the lowbits reference
         lowbits_poly.set_value(i, temp.first);
@@ -192,8 +191,8 @@ uint32_t MLDSA<ParamSet>::Polynomial::make_hint(
     uint32_t sum = 0;
     for (auto i = 0; i < ParamSet::N; i++) {
         // Update the hint poly cast the value to the int32_t for safe handling
-        this->_coeffs.at(i) = static_cast<int32_t>(
-            make_hint(lowbits_poly._coeffs.at(i), highbits_poly._coeffs.at(i)));
+        this->_coeffs.at(i) = static_cast<int32_t>(MLDSA<ParamSet>::make_hint(
+            lowbits_poly._coeffs.at(i), highbits_poly._coeffs.at(i)));
         // Return the total hints
         sum = sum + this->_coeffs.at(i);
     }
@@ -217,8 +216,9 @@ uint32_t poly_make_hint(
     uint32_t sum = 0;
     for (auto i = 0; i < ParamSet::N; i++) {
         // Update the hint poly cast the value to the int32_t for safe handling
-        hints_poly._coeffs.at(i) = static_cast<int32_t>(
-            make_hint(lowbits_poly._coeffs.at(i), highbits_poly._coeffs.at(i)));
+        hints_poly._coeffs.at(i) =
+            static_cast<int32_t>(MLDSA<ParamSet>::make_hint(
+                lowbits_poly._coeffs.at(i), highbits_poly._coeffs.at(i)));
         // Return the total hints
         sum = sum + hints_poly._coeffs.at(i);
     }
@@ -279,7 +279,7 @@ void MLDSA<ParamSet>::Polynomial::polynomial_poly_uniform(
     stream128_state state;
 
     // init the streaming function
-    shake128_stream_init(&state, seed, nonce);
+    MLDSA<ParamSet>::shake128_stream_init(&state, seed, nonce);
 
     shake128_squeezeblocks(buf, this->POLY_UNIFORM_NBLOCKS, &state);
 
@@ -365,7 +365,7 @@ void MLDSA<ParamSet>::Polynomial::polynomial_uniform_eta(
     // variable for storing the byte
     stream256_state state;
     // init the stream G (Shake256 function)
-    shake256_stream_init(&state, seed, nonce);
+    MLDSA<ParamSet>::shake256_stream_init(&state, seed, nonce);
     // get the psuedo random data from the byte
     shake256_squeezeblocks(buf, this->POLY_UNIFORM_ETA_NBLOCKS, &state);
 
@@ -457,7 +457,7 @@ void MLDSA<ParamSet>::Polynomial::polynomial_uniform_gamma1(
 
     // squeeze data from H function
     stream256_state state;
-    shake256_stream_init(&state, seed, nonce);
+    MLDSA<ParamSet>::shake256_stream_init(&state, seed, nonce);
     shake256_squeezeblocks(buf, this->POLY_UNIFORM_GAMMA1_NBLOCKS, &state);
 
     // Unpack data from the shake function
@@ -775,8 +775,8 @@ void MLDSA<ParamSet>::Polynomial::use_hint(
     const MLDSA<ParamSet>::Polynomial& highbits_poly,
     const MLDSA<ParamSet>::Polynomial& hints_poly) {
     for (auto i = 0; i < ParamSet::N; i++) {
-        this->_coeffs.at(i) =
-            use_hint(highbits_poly._coeffs.at(i), hints_poly._coeffs.at(i));
+        this->_coeffs.at(i) = MLDSA<ParamSet>::use_hint(
+            highbits_poly._coeffs.at(i), hints_poly._coeffs.at(i));
     }
 }
 
@@ -793,8 +793,8 @@ void poly_use_hint(typename MLDSA<ParamSet>::Polynomial& corrected_poly,
                    const typename MLDSA<ParamSet>::Polynomial& highbits_poly,
                    const typename MLDSA<ParamSet>::Polynomial& hints_poly) {
     for (auto i = 0; i < ParamSet::N; i++) {
-        corrected_poly._coeffs.at(i) =
-            use_hint(highbits_poly._coeffs.at(i), hints_poly._coeffs.at(i));
+        corrected_poly._coeffs.at(i) = MLDSA<ParamSet>::use_hint(
+            highbits_poly._coeffs.at(i), hints_poly._coeffs.at(i));
     }
 }
 
@@ -950,7 +950,7 @@ void MLDSA<ParamSet>::Polynomial::NTT() {
         for (start = 0; start < ParamSet::N; start = j + len) {
             zeta = zetas[++k];
             for (j = start; j < start + len; ++j) {
-                t = montgomery_reduce(
+                t = MLDSA<ParamSet>::montgomery_reduce(
                     (int64_t)zeta *
                     static_cast<int64_t>(this->_coeffs.at(j + len)));
 
@@ -984,14 +984,15 @@ void MLDSA<ParamSet>::Polynomial::invNTT() {
                 t = this->_coeffs[j];
                 this->_coeffs[j] = t + this->_coeffs[j + len];
                 this->_coeffs[j + len] = t - this->_coeffs[j + len];
-                this->_coeffs[j + len] =
-                    montgomery_reduce((int64_t)zeta * this->_coeffs[j + len]);
+                this->_coeffs[j + len] = MLDSA<ParamSet>::montgomery_reduce(
+                    (int64_t)zeta * this->_coeffs[j + len]);
             }
         }
     }
 
     for (j = 0; j < ParamSet::N; ++j) {
-        this->_coeffs[j] = montgomery_reduce((int64_t)f * this->_coeffs[j]);
+        this->_coeffs[j] =
+            MLDSA<ParamSet>::montgomery_reduce((int64_t)f * this->_coeffs[j]);
     }
 
     // Send back to the time domain

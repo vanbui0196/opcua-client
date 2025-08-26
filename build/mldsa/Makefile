@@ -117,55 +117,25 @@ depend:
 .PHONY : depend
 
 # Convenience name for target.
-mldsa/CMakeFiles/mldsa_mode2.dir/rule:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa_mode2.dir/rule
-.PHONY : mldsa/CMakeFiles/mldsa_mode2.dir/rule
+mldsa/CMakeFiles/mldsa.dir/rule:
+	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa.dir/rule
+.PHONY : mldsa/CMakeFiles/mldsa.dir/rule
 
 # Convenience name for target.
-mldsa_mode2: mldsa/CMakeFiles/mldsa_mode2.dir/rule
-.PHONY : mldsa_mode2
+mldsa: mldsa/CMakeFiles/mldsa.dir/rule
+.PHONY : mldsa
 
 # fast build rule for target.
-mldsa_mode2/fast:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/build
-.PHONY : mldsa_mode2/fast
-
-# Convenience name for target.
-mldsa/CMakeFiles/mldsa_mode3.dir/rule:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa_mode3.dir/rule
-.PHONY : mldsa/CMakeFiles/mldsa_mode3.dir/rule
-
-# Convenience name for target.
-mldsa_mode3: mldsa/CMakeFiles/mldsa_mode3.dir/rule
-.PHONY : mldsa_mode3
-
-# fast build rule for target.
-mldsa_mode3/fast:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/build
-.PHONY : mldsa_mode3/fast
-
-# Convenience name for target.
-mldsa/CMakeFiles/mldsa_mode5.dir/rule:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa/CMakeFiles/mldsa_mode5.dir/rule
-.PHONY : mldsa/CMakeFiles/mldsa_mode5.dir/rule
-
-# Convenience name for target.
-mldsa_mode5: mldsa/CMakeFiles/mldsa_mode5.dir/rule
-.PHONY : mldsa_mode5
-
-# fast build rule for target.
-mldsa_mode5/fast:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/build
-.PHONY : mldsa_mode5/fast
+mldsa/fast:
+	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/build
+.PHONY : mldsa/fast
 
 ref/source/fips202.o: ref/source/fips202.c.o
 .PHONY : ref/source/fips202.o
 
 # target to build an object file
 ref/source/fips202.c.o:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/ref/source/fips202.c.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/ref/source/fips202.c.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/fips202.c.o
+	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/ref/source/fips202.c.o
 .PHONY : ref/source/fips202.c.o
 
 ref/source/fips202.i: ref/source/fips202.c.i
@@ -173,9 +143,7 @@ ref/source/fips202.i: ref/source/fips202.c.i
 
 # target to preprocess a source file
 ref/source/fips202.c.i:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/ref/source/fips202.c.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/ref/source/fips202.c.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/fips202.c.i
+	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/ref/source/fips202.c.i
 .PHONY : ref/source/fips202.c.i
 
 ref/source/fips202.s: ref/source/fips202.c.s
@@ -183,130 +151,8 @@ ref/source/fips202.s: ref/source/fips202.c.s
 
 # target to generate assembly for a file
 ref/source/fips202.c.s:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/ref/source/fips202.c.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/ref/source/fips202.c.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/fips202.c.s
+	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/ref/source/fips202.c.s
 .PHONY : ref/source/fips202.c.s
-
-ref/source/stream.o: ref/source/stream.cpp.o
-.PHONY : ref/source/stream.o
-
-# target to build an object file
-ref/source/stream.cpp.o:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/ref/source/stream.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/ref/source/stream.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/stream.cpp.o
-.PHONY : ref/source/stream.cpp.o
-
-ref/source/stream.i: ref/source/stream.cpp.i
-.PHONY : ref/source/stream.i
-
-# target to preprocess a source file
-ref/source/stream.cpp.i:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/ref/source/stream.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/ref/source/stream.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/stream.cpp.i
-.PHONY : ref/source/stream.cpp.i
-
-ref/source/stream.s: ref/source/stream.cpp.s
-.PHONY : ref/source/stream.s
-
-# target to generate assembly for a file
-ref/source/stream.cpp.s:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/ref/source/stream.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/ref/source/stream.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/ref/source/stream.cpp.s
-.PHONY : ref/source/stream.cpp.s
-
-source/mldsa.o: source/mldsa.cpp.o
-.PHONY : source/mldsa.o
-
-# target to build an object file
-source/mldsa.cpp.o:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/mldsa.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/mldsa.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/mldsa.cpp.o
-.PHONY : source/mldsa.cpp.o
-
-source/mldsa.i: source/mldsa.cpp.i
-.PHONY : source/mldsa.i
-
-# target to preprocess a source file
-source/mldsa.cpp.i:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/mldsa.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/mldsa.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/mldsa.cpp.i
-.PHONY : source/mldsa.cpp.i
-
-source/mldsa.s: source/mldsa.cpp.s
-.PHONY : source/mldsa.s
-
-# target to generate assembly for a file
-source/mldsa.cpp.s:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/mldsa.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/mldsa.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/mldsa.cpp.s
-.PHONY : source/mldsa.cpp.s
-
-source/poly_algo.o: source/poly_algo.cpp.o
-.PHONY : source/poly_algo.o
-
-# target to build an object file
-source/poly_algo.cpp.o:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/poly_algo.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/poly_algo.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/poly_algo.cpp.o
-.PHONY : source/poly_algo.cpp.o
-
-source/poly_algo.i: source/poly_algo.cpp.i
-.PHONY : source/poly_algo.i
-
-# target to preprocess a source file
-source/poly_algo.cpp.i:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/poly_algo.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/poly_algo.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/poly_algo.cpp.i
-.PHONY : source/poly_algo.cpp.i
-
-source/poly_algo.s: source/poly_algo.cpp.s
-.PHONY : source/poly_algo.s
-
-# target to generate assembly for a file
-source/poly_algo.cpp.s:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/poly_algo.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/poly_algo.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/poly_algo.cpp.s
-.PHONY : source/poly_algo.cpp.s
-
-source/utils.o: source/utils.cpp.o
-.PHONY : source/utils.o
-
-# target to build an object file
-source/utils.cpp.o:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/utils.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/utils.cpp.o
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/utils.cpp.o
-.PHONY : source/utils.cpp.o
-
-source/utils.i: source/utils.cpp.i
-.PHONY : source/utils.i
-
-# target to preprocess a source file
-source/utils.cpp.i:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/utils.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/utils.cpp.i
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/utils.cpp.i
-.PHONY : source/utils.cpp.i
-
-source/utils.s: source/utils.cpp.s
-.PHONY : source/utils.s
-
-# target to generate assembly for a file
-source/utils.cpp.s:
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/source/utils.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/source/utils.cpp.s
-	cd /home/vanbu/Desktop/clien_opcua/build && $(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/source/utils.cpp.s
-.PHONY : source/utils.cpp.s
 
 # Help Target
 help:
@@ -316,24 +162,10 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
-	@echo "... mldsa_mode2"
-	@echo "... mldsa_mode3"
-	@echo "... mldsa_mode5"
+	@echo "... mldsa"
 	@echo "... ref/source/fips202.o"
 	@echo "... ref/source/fips202.i"
 	@echo "... ref/source/fips202.s"
-	@echo "... ref/source/stream.o"
-	@echo "... ref/source/stream.i"
-	@echo "... ref/source/stream.s"
-	@echo "... source/mldsa.o"
-	@echo "... source/mldsa.i"
-	@echo "... source/mldsa.s"
-	@echo "... source/poly_algo.o"
-	@echo "... source/poly_algo.i"
-	@echo "... source/poly_algo.s"
-	@echo "... source/utils.o"
-	@echo "... source/utils.i"
-	@echo "... source/utils.s"
 .PHONY : help
 
 

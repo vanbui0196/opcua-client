@@ -173,7 +173,5 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/client.dir/DependInfo.cmake"
   "KeyCertParser/CertParser/CMakeFiles/CertParser.dir/DependInfo.cmake"
   "KeyCertParser/KeyParser/CMakeFiles/KeyParser.dir/DependInfo.cmake"
-  "mldsa/CMakeFiles/mldsa_mode2.dir/DependInfo.cmake"
-  "mldsa/CMakeFiles/mldsa_mode3.dir/DependInfo.cmake"
-  "mldsa/CMakeFiles/mldsa_mode5.dir/DependInfo.cmake"
+  "mldsa/CMakeFiles/mldsa.dir/DependInfo.cmake"
   )

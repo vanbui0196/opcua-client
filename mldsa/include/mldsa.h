@@ -12,12 +12,6 @@
 #include <utility>
 #include <vector>
 
-#include "config.h"
-#include "constant.h"
-#include "poly_algo.h"
-#include "poly_vector.h"
-#include "stream.h"
-#include "utils.h"
 extern "C" {
 #include "fips202.h"
 }
@@ -26,8 +20,6 @@ extern "C" {
 
 #include <cstdint>
 #include <iostream>
-
-#include "utils.h"
 
 #ifdef _WIN32
 #include <bcrypt.h>
@@ -215,7 +207,7 @@ class MLDSA {
      * @param a Number
      * @return int32_t Result
      */
-    int32_t montgomery_reduce(int64_t a) {
+    static int32_t montgomery_reduce(int64_t a) {
         int32_t t;
 
         t = (int64_t)(int32_t)a * ParamSet::QINV;
@@ -229,7 +221,7 @@ class MLDSA {
      * @param a Input numnber
      * @return int32_t result of the modulo
      */
-    int32_t reduce32(int32_t a) {
+    static int32_t reduce32(int32_t a) {
         int32_t t;
 
         t = (a + (1 << 22)) >> 23;
@@ -244,7 +236,7 @@ class MLDSA {
      * @param a Element in the finite filed
      * @return int32_t The valuewith adding up of ParamSet::Q
      */
-    int32_t caddq(int32_t a) {
+    static int32_t caddq(int32_t a) {
         // get the signed bit and adding the value
         a += (a >> 31) & ParamSet::Q;
         return a;
@@ -256,7 +248,7 @@ class MLDSA {
      * @param a Finite field element
      * @return int32_t The positive number in the finite field of ParamSet::Q
      */
-    int32_t freeze(int32_t a) {
+    static int32_t freeze(int32_t a) {
         // Calculate the \equiv value
         a = reduce32(a);
 
@@ -273,7 +265,7 @@ class MLDSA {
      * @return std::pair<int32_t, int32_t> {HighBits,LowBits} pair of the
      * Power2Round
      */
-    std::pair<int32_t, int32_t> power2round(int32_t a) {
+    static std::pair<int32_t, int32_t> power2round(int32_t a) {
         int32_t a1, a0;
 
         // HighBits calculation
@@ -292,7 +284,7 @@ class MLDSA {
      * @param a Finite field element
      * @return std::pair<int32_t, int32_t> HighBits/LowBits in order
      */
-    std::pair<int32_t, int32_t> decompose(int32_t a) {
+    static std::pair<int32_t, int32_t> decompose(int32_t a) {
         // return the value
         int32_t a1{0}, a0{0};
 
@@ -327,7 +319,7 @@ class MLDSA {
      * @param a1
      * @return uint32_t Hint result
      */
-    uint32_t make_hint(int32_t a0, int32_t a1) {
+    static uint32_t make_hint(int32_t a0, int32_t a1) {
         // return value
         uint32_t retVal = 0;
         if ((a0 > ParamSet::GAMMA2) || (a0 < -ParamSet::GAMMA2) ||
@@ -345,7 +337,7 @@ class MLDSA {
      * @param hint Hint for updating
      * @return int32_t
      */
-    int32_t use_hint(int32_t a, uint32_t hint) {
+    static int32_t use_hint(int32_t a, uint32_t hint) {
         /* Get the high bit and low bit according to the hint */
         auto [a0, a1] = decompose(a);
 
@@ -427,7 +419,7 @@ class MLDSA {
      * @param seed Seed of SHAKE128
      * @param nonce 2 nonce bytes
      */
-    void shake128_stream_init(
+    static void shake128_stream_init(
         keccak_state* state,
         const std::array<uint8_t, ParamSet::SEEDBYTES> seed, uint16_t nonce) {
         // Nonce 2 bytes buffer
@@ -457,7 +449,7 @@ class MLDSA {
      * @param seed  Seed buffer of the shake256 buffer
      * @param nonce 2 nonce bytes
      */
-    void shake256_stream_init(
+    static void shake256_stream_init(
         keccak_state* state, const std::array<uint8_t, ParamSet::CRHBYTES> seed,
         uint16_t nonce) {
         // Nonce 2 bytes buffer
@@ -575,17 +567,17 @@ class MLDSA {
 
         // friend operator
         template <class T>
-        friend Polynomial operator+(
+        friend typename MLDSA<T>::Polynomial operator+(
             const typename MLDSA<T>::Polynomial& poly_left,
             const typename MLDSA<T>::Polynomial& poly_right);
 
         template <class T>
-        friend Polynomial operator-(
+        friend typename MLDSA<T>::Polynomial operator-(
             const typename MLDSA<T>::Polynomial& poly_left,
             const typename MLDSA<T>::Polynomial& poly_right);
 
         template <class T>
-        friend Polynomial operator*(
+        friend typename MLDSA<T>::Polynomial operator*(
             typename MLDSA<T>::Polynomial poly_left,
             const typename MLDSA<T>::Polynomial& poly_right);
 
@@ -603,7 +595,7 @@ class MLDSA {
             const typename MLDSA<T>::Polynomial& hints_poly);
 
         template <class T>
-        friend Polynomial ntt_domain_multiply(
+        friend typename MLDSA<T>::Polynomial ntt_domain_multiply(
             const typename MLDSA<T>::Polynomial& poly_left,
             const typename MLDSA<T>::Polynomial& poly_right);
     };
@@ -728,7 +720,8 @@ class MLDSA {
             PolyVector<Mm> result;
 
             for (auto i = 0; i < Mm; i++) {
-                result._poly_vector[i] = a._poly_vector[i] + b._poly_vector[i];
+                result._poly_vector[i] = operator+
+                    <ParamSet>(a._poly_vector[i], b._poly_vector[i]);
             }
 
             return result;
@@ -746,7 +739,8 @@ class MLDSA {
             PolyVector<Mm> result;
 
             for (auto i = 0; i < Mm; i++) {
-                result._poly_vector[i] = a._poly_vector[i] - b._poly_vector[i];
+                result._poly_vector[i] = operator-
+                    <ParamSet>(a._poly_vector[i], b._poly_vector[i]);
             }
 
             return result;
@@ -786,7 +780,7 @@ class MLDSA {
             const PolyVector<Mm>& a, const PolyVector<Mm>& b) {
             PolyVector<Mm> result;
             for (size_t i = 0; i < Mm; i++) {
-                result._poly_vector.at(i) = ntt_domain_multiply(
+                result._poly_vector.at(i) = ntt_domain_multiply<ParamSet>(
                     a._poly_vector.at(i), b._poly_vector.at(i));
             }
             return result;
@@ -803,7 +797,7 @@ class MLDSA {
                                               const PolyVector<Mm>& a,
                                               const PolyVector<Mm>& b) {
             for (size_t i = 0; i < Mm; i++) {
-                result._poly_vector.at(i) = ntt_domain_multiply(
+                result._poly_vector.at(i) = ntt_domain_multiply<ParamSet>(
                     a._poly_vector.at(i), b._poly_vector.at(i));
             }
         }
@@ -822,7 +816,7 @@ class MLDSA {
             PolyVector<Mm> result;
             for (size_t i = 0; i < Mm; i++) {
                 result._poly_vector.at(i) =
-                    ntt_domain_multiply(a, b._poly_vector.at(i));
+                    ntt_domain_multiply<ParamSet>(a, b._poly_vector.at(i));
             }
             return result;
         }
@@ -840,7 +834,7 @@ class MLDSA {
             const PolyVector<Mm>& b) {
             for (size_t i = 0; i < Mm; i++) {
                 result._poly_vector.at(i) =
-                    ntt_domain_multiply(a, b._poly_vector.at(i));
+                    ntt_domain_multiply<ParamSet>(a, b._poly_vector.at(i));
             }
         }
 
@@ -856,12 +850,12 @@ class MLDSA {
             Polynomial result;
             Polynomial temp;
             // first initial
-            result =
-                ntt_domain_multiply(a._poly_vector.at(0), b._poly_vector.at(0));
+            result = ntt_domain_multiply<ParamSet>(a._poly_vector.at(0),
+                                                   b._poly_vector.at(0));
 
             for (size_t i = 1; i < Mm; i++) {
-                temp = ntt_domain_multiply(a._poly_vector.at(i),
-                                           b._poly_vector.at(i));
+                temp = ntt_domain_multiply<ParamSet>(a._poly_vector.at(i),
+                                                     b._poly_vector.at(i));
                 result += temp;
             }
             return result;
@@ -879,12 +873,12 @@ class MLDSA {
             const PolyVector<Mm>& b) {
             Polynomial temp;
             // first initial
-            result =
-                ntt_domain_multiply(a._poly_vector.at(0), b._poly_vector.at(0));
+            result = ntt_domain_multiply<ParamSet>(a._poly_vector.at(0),
+                                                   b._poly_vector.at(0));
 
             for (size_t i = 1; i < Mm; i++) {
-                temp = ntt_domain_multiply(a._poly_vector.at(i),
-                                           b._poly_vector.at(i));
+                temp = ntt_domain_multiply<ParamSet>(a._poly_vector.at(i),
+                                                     b._poly_vector.at(i));
                 result += temp;
             }
         }
@@ -976,9 +970,10 @@ class MLDSA {
             uint32_t sum{0};
             // make hint from input vector
             for (size_t i = 0; i < Mm; i++) {
-                sum += poly_make_hint(vector_hints._poly_vector.at(i),
-                                      vector_lowbits._poly_vector.at(i),
-                                      vector_highbits._poly_vector.at(i));
+                sum += poly_make_hint<ParamSet>(
+                    vector_hints._poly_vector.at(i),
+                    vector_lowbits._poly_vector.at(i),
+                    vector_highbits._poly_vector.at(i));
             }
             return sum;
         }
@@ -1014,9 +1009,9 @@ class MLDSA {
                                     const PolyVector<Mm>& vector_highbits,
                                     const PolyVector<Mm> vector_hints) {
             for (size_t i = 0; i < Mm; i++) {
-                poly_use_hint(vector_corrected._poly_vector.at(i),
-                              vector_highbits._poly_vector.at(i),
-                              vector_hints._poly_vector.at(i));
+                poly_use_hint<ParamSet>(vector_corrected._poly_vector.at(i),
+                                        vector_highbits._poly_vector.at(i),
+                                        vector_hints._poly_vector.at(i));
             }
         }
 
@@ -1191,7 +1186,7 @@ class MLDSA {
                 for (size_t j = 0; j < Mm; j++) {
                     // Uniform based on the Shake128 and the nonce byte
                     this->_poly_matrix[i]
-                        ._poly_vector[j]
+                        .access_poly_at(j)
                         .polynomial_poly_uniform(rho, ((i << 8) + j));
                 }
             }
@@ -1278,3 +1273,11 @@ class MLDSA {
     typedef keccak_state stream128_state;
     typedef keccak_state stream256_state;
 };
+
+#include "mldsa.tpp"
+#include "poly_algo.tpp"
+
+// Explicit template instantiations
+template class MLDSA<ParamSet_44>;
+template class MLDSA<ParamSet_65>;
+template class MLDSA<ParamSet_87>;

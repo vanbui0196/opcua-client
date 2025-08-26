@@ -156,43 +156,17 @@ KeyParser/fast:
 .PHONY : KeyParser/fast
 
 #=============================================================================
-# Target rules for targets named mldsa_mode2
+# Target rules for targets named mldsa
 
 # Build rule for target.
-mldsa_mode2: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa_mode2
-.PHONY : mldsa_mode2
+mldsa: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa
+.PHONY : mldsa
 
 # fast build rule for target.
-mldsa_mode2/fast:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode2.dir/build.make mldsa/CMakeFiles/mldsa_mode2.dir/build
-.PHONY : mldsa_mode2/fast
-
-#=============================================================================
-# Target rules for targets named mldsa_mode3
-
-# Build rule for target.
-mldsa_mode3: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa_mode3
-.PHONY : mldsa_mode3
-
-# fast build rule for target.
-mldsa_mode3/fast:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode3.dir/build.make mldsa/CMakeFiles/mldsa_mode3.dir/build
-.PHONY : mldsa_mode3/fast
-
-#=============================================================================
-# Target rules for targets named mldsa_mode5
-
-# Build rule for target.
-mldsa_mode5: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mldsa_mode5
-.PHONY : mldsa_mode5
-
-# fast build rule for target.
-mldsa_mode5/fast:
-	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa_mode5.dir/build.make mldsa/CMakeFiles/mldsa_mode5.dir/build
-.PHONY : mldsa_mode5/fast
+mldsa/fast:
+	$(MAKE) $(MAKESILENT) -f mldsa/CMakeFiles/mldsa.dir/build.make mldsa/CMakeFiles/mldsa.dir/build
+.PHONY : mldsa/fast
 
 test.o: test.cpp.o
 .PHONY : test.o
@@ -229,9 +203,7 @@ help:
 	@echo "... CertParser"
 	@echo "... KeyParser"
 	@echo "... client"
-	@echo "... mldsa_mode2"
-	@echo "... mldsa_mode3"
-	@echo "... mldsa_mode5"
+	@echo "... mldsa"
 	@echo "... test.o"
 	@echo "... test.i"
 	@echo "... test.s"

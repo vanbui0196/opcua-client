@@ -251,9 +251,6 @@ ClientOpcUa_IS_TOP_LEVEL:STATIC=ON
 //Value Computed by CMake
 ClientOpcUa_SOURCE_DIR:STATIC=/home/vanbu/Desktop/clien_opcua
 
-//Build MLDSA test executables
-MLDSA_BUILD_TESTS:BOOL=OFF
-
 //Root directory for OpenSSL
 OPENSSL_ROOT_DIR:PATH=/opt/openssl-3.5.0
 
