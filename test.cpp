@@ -221,11 +221,11 @@ int main(int argc, char *argv[]) {
 
     // Read the certificate:
     CertParser cert{"/home/vanbu/KeyAndCertificate/OpcUA/certificate.der"};
-    MLDSA<ParamSet_87> sigHndl;
+    MLDSA<ParamSet_44> sigHndl;
 
     /* Temporary hash value */
     std::array<uint8_t, 128> msgHashing;
-    std::array<uint8_t, ParamSet_87::CRYPTO_PUBLICKEYBYTES> publicKey;
+    std::array<uint8_t, ParamSet_44::CRYPTO_PUBLICKEYBYTES> publicKey;
 
     // Certificate validation failture -> not allowing server to run
     if (false == cert.certIsValid()) {
