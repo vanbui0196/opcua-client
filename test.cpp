@@ -1,296 +1,473 @@
-#include <open62541/client.h>
-#include <open62541/client_config_default.h>
-#include <open62541/client_highlevel.h>
-#include <open62541/plugin/log_stdout.h>
-#include <signal.h>
-#include <stdlib.h>
-#include <string.h>
-
-#include <array>
-#include <functional>
+#include <algorithm>
+#include <chrono>  // For time measurement
+#include <cstring>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <span>
+#include <sstream>
 #include <string>
-#include <string_view>
-#include <thread>
-#include <variant>
 #include <vector>
 
-#include "cert_parser.h"
+#include "mldsa.h"
+
 extern "C" {
 #include "fips202.h"
 }
-#include "mldsa.h"
 
-using namespace std::literals;
+// Convert binary data to hex string
+std::string to_hex_string(const uint8_t* data, size_t length) {
+    std::stringstream ss;
+    ss << std::hex << std::setfill('0');
 
-using ReceivingDataType = std::variant<std::vector<uint8_t>, std::string>;
-
-static volatile UA_Boolean running = true;
-
-/**
- * @brief Signal handling
- *
- * @param sign
- */
-static void stopHandler(int sign) {
-    UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
-                "Receiving software interrupt. Exiting...");
-    running = false;
-}
-
-// structure for holding data of reading
-typedef struct {
-    std::string rawDataString;
-    std::vector<UA_Byte> signature;
-    bool isValid;
-} SensorData_t;
-
-/**
- * @brief reading the raw value
- *
- * @param client pointer to the client reading
- * @param rawDataNodeId node id of the raw data
- * @param transsmitedData string will holding the value
- * @return UA_StatusCode status return value
- */
-UA_StatusCode fetchRawValue(UA_Client *client, UA_NodeId rawDataNodeId,
-                            ReceivingDataType &transsmitedData) {
-    UA_StatusCode return_status = UA_STATUSCODE_BAD;
-    // Check of the data is the transmit data
-    if (std::holds_alternative<std::string>(transsmitedData)) {
-        std::string &rawData = std::get<std::string>(transsmitedData);
-
-        // Create the variant for reading
-        UA_Variant data_from_tcp;
-        UA_Variant_init(&data_from_tcp);
-
-        // Read the server value attribute
-        return_status =
-            UA_Client_readValueAttribute(client, rawDataNodeId, &data_from_tcp);
-
-        if ((UA_STATUSCODE_GOOD == return_status) &&
-            data_from_tcp.type == &UA_TYPES[UA_TYPES_STRING]) {
-            UA_String *transmitString = (UA_String *)data_from_tcp.data;
-            // load transmitted data into the string
-            rawData =
-                std::string(reinterpret_cast<char *>(transmitString->data),
-                            transmitString->length);
-        }
-        // clear the variant
-        UA_Variant_clear(&data_from_tcp);
-    } else {
-        return_status = UA_STATUSCODE_BAD;
+    for (size_t i = 0; i < length; i++) {
+        ss << std::setw(2) << static_cast<int>(data[i]);
     }
-    return return_status;
+
+    return ss.str();
 }
 
-/**
- * @brief Reading the signature
- *
- * @param client client id
- * @param sigNodeId nodeid of the signature
- * @param sigData
- * @return UA_StatusCode
- */
-UA_StatusCode fetchSignature(UA_Client *client, UA_NodeId sigNodeId,
-                             ReceivingDataType &sigData) {
-    UA_StatusCode return_status = UA_STATUSCODE_BAD;
-    if (std::holds_alternative<std::vector<uint8_t>>(sigData)) {
-        UA_Variant dataVariant;
-        UA_Variant_init(&dataVariant);
+// Convert hex string to binary data
+std::vector<uint8_t> from_hex_string(const std::string& hex) {
+    std::vector<uint8_t> bytes;
 
-        // Get the vector reference
-        std::vector<uint8_t> &signatureRef =
-            std::get<std::vector<uint8_t>>(sigData);
+    for (size_t i = 0; i < hex.length(); i += 2) {
+        if (i + 1 >= hex.length()) {
+            std::cerr
+                << "Warning: Odd number of hex digits, ignoring last digit."
+                << std::endl;
+            break;
+        }
+        std::string byte_str = hex.substr(i, 2);
+        uint8_t byte = static_cast<uint8_t>(std::stoi(byte_str, nullptr, 16));
+        bytes.push_back(byte);
+    }
 
-        // Read the value from opc ua
-        return_status =
-            UA_Client_readValueAttribute(client, sigNodeId, &dataVariant);
+    return bytes;
+}
 
-        if ((UA_STATUSCODE_GOOD == return_status) &&
-            (dataVariant.type == &UA_TYPES[UA_TYPES_BYTE])) {
-            // Only process when data is
-            if (false == UA_Variant_isScalar(&dataVariant)) {
-                // get the data and length
-                UA_Byte *dataPtr = (UA_Byte *)dataVariant.data;
-                size_t sigLength = dataVariant.arrayLength;
+// Read file contents into a string
+std::string read_file(const std::string& filename) {
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        throw std::runtime_error("Failed to open file: " + filename);
+    }
 
-                // return to main buffer
-                signatureRef =
-                    std::vector<UA_Byte>(dataPtr, dataPtr + sigLength);
-            } else {
-                // Do nothing -> since this is the case that isn't expected
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    return buffer.str();
+}
+
+// Check if a string is a valid hex string
+bool is_hex_string(const std::string& str) {
+    return str.length() > 0 &&
+           str.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos;
+}
+
+// Convert hex string to binary data
+std::vector<uint8_t> hex_string_to_binary(const std::string& hex) {
+    std::vector<uint8_t> bytes;
+
+    for (size_t i = 0; i < hex.length(); i += 2) {
+        if (i + 1 >= hex.length()) {
+            std::cerr
+                << "Warning: Odd number of hex digits, ignoring last digit."
+                << std::endl;
+            break;
+        }
+        std::string byte_str = hex.substr(i, 2);
+        uint8_t byte = static_cast<uint8_t>(std::stoi(byte_str, nullptr, 16));
+        bytes.push_back(byte);
+    }
+
+    return bytes;
+}
+
+void print_usage() {
+    std::cout
+        << "Usage: mldsa [OPTIONS]\n\n"
+        << "Options:\n"
+        << "  -g, --keygen                   Generation of the MLDSA keypair\n"
+        << "  -s, --sign                     Sign a message with ML-DSA\n"
+        << "      --message=FILE_OR_HEX      Message file path or direct hex "
+           "string to sign or verify\n"
+        << "      --sk=FILE                  Private key file (in hex format) "
+           "for signing\n"
+        << "      --output=FILE              Output file for signature "
+           "(default: signature.txt)\n"
+        << "      --result                   Print signature as hex string "
+           "instead of writing to file\n"
+        << "  -v, --verify                   Verify a signature with ML-DSA\n"
+        << "      --pk=FILE                  Public key file (in hex format) "
+           "for verification\n"
+        << "      --signature=FILE_OR_HEX    Signature file path or direct hex "
+           "string to verify\n"
+        << "      --result                   Output only result code (0 for "
+           "success, -1 for failure)\n"
+        << "  -t, --time                     Measure and display execution "
+           "time in microseconds\n"
+        << "  -h, --help                     Show this help message\n"
+        << std::endl;
+}
+
+void generate_keypair(bool measure_time) {
+    std::cout << "Generating ML-DSA keypair..." << std::endl;
+
+    // Create ML-DSA object and generate keys
+    MLDSA<ParamSet_44> mldsa;
+    std::array<uint8_t, ParamSet_44::CRYPTO_PUBLICKEYBYTES> public_key;
+    std::array<uint8_t, ParamSet_44::CRYPTO_SECRETKEYBYTES> secret_key;
+
+    // Start time measurement if requested
+    auto start_time = std::chrono::high_resolution_clock::now();
+
+    mldsa.KeyGen(public_key, secret_key);
+
+    // End time measurement if requested
+    auto end_time = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
+        end_time - start_time);
+
+    // Convert the binary keys to hex strings
+    std::string hex_public =
+        to_hex_string(public_key.data(), public_key.size());
+    std::string hex_private =
+        to_hex_string(secret_key.data(), secret_key.size());
+
+    // Output the keys
+    std::cout << "Public key size: " << public_key.size() << " bytes"
+              << std::endl;
+    std::cout << "Private key size: " << secret_key.size() << " bytes"
+              << std::endl;
+
+    // Save the keys to files
+    std::ofstream public_file("mldsa_public.txt");
+    public_file << hex_public;
+    public_file.close();
+
+    std::ofstream private_file("mldsa_private.txt");
+    private_file << hex_private;
+    private_file.close();
+
+    std::cout << "Keys have been saved in hex format to 'mldsa_public.txt' and "
+                 "'mldsa_private.txt'"
+              << std::endl;
+
+    // Print execution time if requested
+    if (measure_time) {
+        std::cout << "Execution time: " << duration.count() << " us"
+                  << std::endl;
+    }
+}
+
+void sign_message(const std::string& message_input, const std::string& sk_file,
+                  const std::string& output_file, bool measure_time,
+                  bool print_result) {
+    if (!print_result) {
+        std::cout << "Signing message with key from " << sk_file << "..."
+                  << std::endl;
+    }
+
+    try {
+        // Read message - either from file or directly from hex
+        std::string message;
+        if (is_hex_string(message_input)) {
+            if (!print_result) {
+                std::cout << "Using hex input as message data." << std::endl;
             }
+            std::vector<uint8_t> message_bytes =
+                hex_string_to_binary(message_input);
+            message = std::string(message_bytes.begin(), message_bytes.end());
         } else {
-            // Clear the vector since there are nothing to read
-            signatureRef.clear();
+            if (!print_result) {
+                std::cout << "Reading message from file: " << message_input
+                          << std::endl;
+            }
+            message = read_file(message_input);
         }
+
+        // Read private key from file
+        std::string hex_sk = read_file(sk_file);
+        std::vector<uint8_t> sk_bytes = from_hex_string(hex_sk);
+
+        // Ensure the key has the correct size
+        if (sk_bytes.size() != ParamSet_44::CRYPTO_SECRETKEYBYTES) {
+            std::cerr << "Error: Invalid private key size. Expected "
+                      << ParamSet_44::CRYPTO_SECRETKEYBYTES << " bytes, got "
+                      << sk_bytes.size() << " bytes." << std::endl;
+            return;
+        }
+
+        // Create an array to hold the private key
+        std::array<uint8_t, ParamSet_44::CRYPTO_SECRETKEYBYTES> secret_key;
+        std::copy_n(sk_bytes.begin(), ParamSet_44::CRYPTO_SECRETKEYBYTES,
+                    secret_key.begin());
+
+        // Prepare buffer for signature
+        std::vector<uint8_t> signature(ParamSet_44::CRYPTO_BYTES);
+        size_t sig_len;
+
+        // Create ML-DSA object
+        MLDSA<ParamSet_44> mldsa;
+
+        // Start time measurement if requested
+        auto start_time = std::chrono::high_resolution_clock::now();
+
+        // Sign the message
+        int result =
+            mldsa.Sign(signature.data(), &sig_len,
+                       reinterpret_cast<const uint8_t*>(message.data()),
+                       message.size(), nullptr, 0, secret_key);
+
+        // End time measurement if requested
+        auto end_time = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
+            end_time - start_time);
+
+        if (result != 0) {
+            std::cerr << "Error: Signature generation failed with code "
+                      << result << std::endl;
+            return;
+        }
+
+        // Resize signature to actual length
+        signature.resize(sig_len);
+
+        // Convert signature to hex string
+        std::string hex_signature =
+            to_hex_string(signature.data(), signature.size());
+
+        if (print_result) {
+            // Just print the signature as hex string
+            std::cout << hex_signature << std::endl;
+        } else {
+            // Save signature to file
+            std::ofstream sig_file(output_file);
+            sig_file << hex_signature;
+            sig_file.close();
+
+            std::cout << "Signature saved to " << output_file << std::endl;
+            std::cout << "Signature size: " << sig_len << " bytes" << std::endl;
+
+            // Print execution time if requested
+            if (measure_time) {
+                std::cout << "Execution time: " << duration.count() << " us"
+                          << std::endl;
+            }
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << std::endl;
     }
-    return return_status;
 }
 
-typedef struct {
-    UA_NodeId id;
-    ReceivingDataType data;
-    std::function<UA_StatusCode(UA_Client *, UA_NodeId, ReceivingDataType &)>
-        fn_ptr;
-} UA_NodeData_t;
-
-UA_NodeData_t UA_Client_Node[]{
-    /* Raw Data from String */
-    {.id = UA_NODEID_STRING(
-         1, const_cast<char *>("current.sensor.rawdata.string")),
-     .data = std::string{},
-     .fn_ptr = fetchRawValue},
-    /* Signature node */
-    {
-        .id =
-            UA_NODEID_STRING(1, const_cast<char *>("current.sensor.signature")),
-        .data = std::vector<uint8_t>{},
-        .fn_ptr = fetchSignature,
-    }};
-
-SensorData_t OpcUA_Client_ReadData(UA_Client *client) {
-    SensorData_t readingResult;
-    bool dataValid{true};
-
-    UA_NodeId stringNodeId = UA_NODEID_STRING(
-        1, const_cast<char *>("current.sensor.rawdata.string"));
-    UA_NodeId signatureNodeId =
-        UA_NODEID_STRING(1, const_cast<char *>("current.sensor.signature"));
-
-    ReceivingDataType rawData = std::string{};
-    UA_StatusCode status = fetchRawValue(client, stringNodeId, rawData);
-
-    // Coppy the data back to the value
-    if ((status == UA_STATUSCODE_GOOD) &&
-        std::holds_alternative<std::string>(rawData)) {
-        // Fetch the data back to the std::string
-        readingResult.rawDataString = std::get<std::string>(rawData);
-    } else {
-        dataValid = false;
+void verify_signature(const std::string& message_input,
+                      const std::string& pk_file,
+                      const std::string& signature_input, bool measure_time,
+                      bool result_only) {
+    if (!result_only) {
+        std::cout << "Verifying signature";
     }
 
-    ReceivingDataType sigData = std::vector<uint8_t>{};
-    status = fetchSignature(client, signatureNodeId, sigData);
-    if ((status == UA_STATUSCODE_GOOD) &&
-        (std::holds_alternative<std::vector<uint8_t>>(sigData))) {
-        readingResult.signature = std::get<std::vector<UA_Byte>>(sigData);
-    } else {
-        dataValid = false;
-    }
+    try {
+        // Read message - either from file or directly from hex
+        std::string message;
+        if (is_hex_string(message_input)) {
+            if (!result_only) {
+                std::cout << " for hex message data";
+            }
+            std::vector<uint8_t> message_bytes =
+                hex_string_to_binary(message_input);
+            message = std::string(message_bytes.begin(), message_bytes.end());
+        } else {
+            if (!result_only) {
+                std::cout << " for message from " << message_input;
+            }
+            message = read_file(message_input);
+        }
 
-    readingResult.isValid = dataValid;
-    return readingResult;
+        // Read signature - either from file or directly from hex
+        std::vector<uint8_t> signature;
+        if (is_hex_string(signature_input)) {
+            if (!result_only) {
+                std::cout << " using direct hex signature";
+            }
+            signature = hex_string_to_binary(signature_input);
+        } else {
+            if (!result_only) {
+                std::cout << " from file " << signature_input;
+            }
+            std::string hex_signature = read_file(signature_input);
+            signature = from_hex_string(hex_signature);
+        }
+
+        if (!result_only) {
+            std::cout << " with public key from " << pk_file << "..."
+                      << std::endl;
+        }
+
+        // Read public key from file
+        std::string hex_pk = read_file(pk_file);
+        std::vector<uint8_t> pk_bytes = from_hex_string(hex_pk);
+
+        // Ensure the public key has the correct size
+        if (pk_bytes.size() != ParamSet_44::CRYPTO_PUBLICKEYBYTES) {
+            std::cerr << "Error: Invalid public key size. Expected "
+                      << ParamSet_44::CRYPTO_PUBLICKEYBYTES << " bytes, got "
+                      << pk_bytes.size() << " bytes." << std::endl;
+            return;
+        }
+
+        // Create an array to hold the public key
+        std::array<uint8_t, ParamSet_44::CRYPTO_PUBLICKEYBYTES> public_key;
+        std::copy_n(pk_bytes.begin(), ParamSet_44::CRYPTO_PUBLICKEYBYTES,
+                    public_key.begin());
+
+        // Create ML-DSA object
+        MLDSA<ParamSet_44> mldsa;
+
+        // Start time measurement if requested
+        auto start_time = std::chrono::high_resolution_clock::now();
+
+        // Verify the signature
+        int result =
+            mldsa.Verify(signature.data(), signature.size(),
+                         reinterpret_cast<const uint8_t*>(message.data()),
+                         message.size(), nullptr, 0, public_key);
+
+        // End time measurement if requested
+        auto end_time = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
+            end_time - start_time);
+
+        if (result_only) {
+            // Just print the result code
+            std::cout << result << std::endl;
+        } else {
+            if (result == 0) {
+                std::cout << "Verification SUCCESSFUL! The signature is valid."
+                          << std::endl;
+            } else {
+                std::cout << "Verification FAILED! The signature is invalid."
+                          << std::endl;
+            }
+
+            // Print execution time if requested
+            if (measure_time) {
+                std::cout << "Execution time: " << duration.count() << " us"
+                          << std::endl;
+            }
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
 }
 
-int main(int argc, char *argv[]) {
-    // Register the signals
-    signal(SIGINT, stopHandler);
-    signal(SIGTERM, stopHandler);
+// Helper function to extract the value from arguments like --key=value
+std::string get_option_value(const std::string& option) {
+    size_t pos = option.find('=');
+    if (pos != std::string::npos && pos + 1 < option.length()) {
+        return option.substr(pos + 1);
+    }
+    return "";
+}
 
-    // Define the server URL
-    const char *serverUrl = "opc.tcp://192.168.178.190:4840";
-    if (argc > 1) {
-        serverUrl = argv[1];
+int main(int argc, char* argv[]) {
+    // If no arguments provided, show usage
+    if (argc < 2) {
+        print_usage();
+        return 1;
     }
 
-    // Create the client
-    UA_Client *client = UA_Client_new();
-    UA_ClientConfig_setDefault(UA_Client_getConfig(client));
+    // Variables for command options
+    bool sign_mode = false;
+    bool verify_mode = false;
+    bool measure_time = false;
+    bool print_result = false;
+    std::string message_input;
+    std::string sk_file;
+    std::string pk_file;
+    std::string signature_input;
+    std::string output_file = "signature.txt";
 
-    // Connect client to server
-    UA_StatusCode status = UA_Client_connect(client, serverUrl);
+    // Process command-line arguments
+    for (int i = 1; i < argc; i++) {
+        std::string arg = argv[i];
 
-    if (status != UA_STATUSCODE_GOOD) {
-        UA_LOG_ERROR(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
-                     "Cannot connect to the server %s - ErrorCode: %s\n",
-                     serverUrl, UA_StatusCode_name(status));
-
-        // Delete the client
-        UA_Client_delete(client);
-
-        // Exit main thread
-        return EXIT_FAILURE;
-    }
-
-    UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
-                "Connectted to server: %s\n", serverUrl);
-
-    // Read the certificate:
-    CertParser cert{"/home/vanbu/KeyAndCertificate/OpcUA/certificate.der"};
-    MLDSA<ParamSet_44> sigHndl;
-
-    /* Temporary hash value */
-    std::array<uint8_t, 128> msgHashing;
-    std::array<uint8_t, ParamSet_44::CRYPTO_PUBLICKEYBYTES> publicKey;
-
-    // Certificate validation failture -> not allowing server to run
-    if (false == cert.certIsValid()) {
-        running = false;
-    } else {
-        // Initialze hash value to zero
-        msgHashing.fill(0);
-
-        // Copy public key to the array
-        for (size_t i = 0; i < cert.publicKey.size(); i++) {
-            publicKey.at(i) = cert.publicKey.at(i);
-        }
-    }
-
-    keccak_state state;
-
-    while (running) {
-        SensorData_t data = OpcUA_Client_ReadData(client);
-
-        std::span<uint8_t> dataIn(
-            reinterpret_cast<uint8_t *>(data.rawDataString.data()),
-            data.rawDataString.size());
-
-        shake128_init(&state);
-
-        // shake absorb state
-        shake128_absorb(&state, dataIn.data(), dataIn.size());
-
-        // finalize the shake
-        shake128_finalize(&state);
-
-        // Get the value of the shake128 function
-        shake128_squeeze(msgHashing.data(), 128, &state);
-
-        int sigVerifyResult = sigHndl.Verify(
-            data.signature.data(), data.signature.size(),  // signature
-            msgHashing.data(), msgHashing.size(),          // message
-            nullptr, 0,                                    // no context needed
-            publicKey                                      // pubkey
-        );
-
-        std::cout << "Sensor value: " << data.rawDataString << std::endl;
-        std::cout << "Signature validity: ";
-
-        if (0 == sigVerifyResult) {
-            std::cout
-                << "\033[1;32m";  // Color print (only in UNIX) -> BOLD + CYAN
-            std::cout << "SIGNATURE VALID";
-            std::cout << "\033[0m";  // back to nornal Text
-            std::cout << std::endl;
+        if (arg == "-g" || arg == "--keygen") {
+            generate_keypair(measure_time);
+            return 0;
+        } else if (arg == "-s" || arg == "--sign") {
+            sign_mode = true;
+        } else if (arg == "-v" || arg == "--verify") {
+            verify_mode = true;
+        } else if (arg == "-t" || arg == "--time") {
+            measure_time = true;
+        } else if (arg == "--result") {
+            print_result = true;
+        } else if (arg.find("--message=") == 0) {
+            message_input = get_option_value(arg);
+        } else if (arg.find("--sk=") == 0) {
+            sk_file = get_option_value(arg);
+        } else if (arg.find("--pk=") == 0) {
+            pk_file = get_option_value(arg);
+        } else if (arg.find("--signature=") == 0) {
+            signature_input = get_option_value(arg);
+        } else if (arg.find("--output=") == 0) {
+            output_file = get_option_value(arg);
+        } else if (arg == "-h" || arg == "--help") {
+            print_usage();
+            return 0;
         } else {
-            std::cout
-                << "\033[1;31m";  // Color print (only in UNIX) -> BOLD + RED
-            std::cout << "SIGNATURE INVALID";
-            std::cout << "\033[0m";  // back to normal tex
-            std::cout << std::endl;
+            std::cerr << "Unknown option: " << arg << std::endl;
+            print_usage();
+            return 1;
         }
-
-        std::cout << "\n\n" << std::endl;
-
-        std::this_thread::sleep_for(4s);
     }
 
-    UA_Client_disconnect(client);
-    UA_Client_delete(client);
+    // Handle sign mode
+    if (sign_mode) {
+        if (message_input.empty()) {
+            std::cerr
+                << "Error: Message not specified. Use --message=FILE_OR_HEX"
+                << std::endl;
+            return 1;
+        }
+        if (sk_file.empty()) {
+            std::cerr << "Error: Private key file not specified. Use --sk=FILE"
+                      << std::endl;
+            return 1;
+        }
 
-    return EXIT_SUCCESS;
+        sign_message(message_input, sk_file, output_file, measure_time,
+                     print_result);
+        return 0;
+    }
+
+    // Handle verify mode
+    if (verify_mode) {
+        if (message_input.empty()) {
+            std::cerr
+                << "Error: Message not specified. Use --message=FILE_OR_HEX"
+                << std::endl;
+            return 1;
+        }
+        if (pk_file.empty()) {
+            std::cerr << "Error: Public key file not specified. Use --pk=FILE"
+                      << std::endl;
+            return 1;
+        }
+        if (signature_input.empty()) {
+            std::cerr
+                << "Error: Signature not specified. Use --signature=FILE_OR_HEX"
+                << std::endl;
+            return 1;
+        }
+
+        verify_signature(message_input, pk_file, signature_input, measure_time,
+                         print_result);
+        return 0;
+    }
+
+    // No valid mode is current applicable for the message
+    print_usage();
+    return 1;
 }

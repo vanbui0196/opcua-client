@@ -1,2 +1,0 @@
-/usr/bin/ar qc libKeyParser.a CMakeFiles/KeyParser.dir/key_parser.cpp.o
-/usr/bin/ranlib libKeyParser.a

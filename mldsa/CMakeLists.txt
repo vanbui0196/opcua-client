@@ -13,7 +13,7 @@ target_include_directories(mldsa PUBLIC
 )
 
 # Set C and C++ standards
-target_compile_features(mldsa PUBLIC c_std_17 cxx_std_20)
+target_compile_features(mldsa PUBLIC cxx_std_20)
 
 # Enable compile commands export
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)

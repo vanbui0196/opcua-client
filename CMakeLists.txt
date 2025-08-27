@@ -26,9 +26,14 @@ add_subdirectory(KeyCertParser)
 add_subdirectory(mldsa)
 
 
-add_executable(${BUILD_OUT_NAME} test.cpp)
+add_executable(${BUILD_OUT_NAME} client_software.cpp)
+
 target_link_libraries(${BUILD_OUT_NAME} PRIVATE open62541::open62541)
 target_link_libraries(${BUILD_OUT_NAME} PRIVATE open62541pp::open62541pp)
 target_link_libraries(${BUILD_OUT_NAME} PRIVATE OpenSSL::Crypto OpenSSL::SSL)
 target_link_libraries(${BUILD_OUT_NAME} PRIVATE CertParser)
 target_link_libraries(${BUILD_OUT_NAME} PRIVATE mldsa)
+
+add_executable(test_mldsa test.cpp)
+target_link_libraries(test_mldsa PRIVATE mldsa)
+
