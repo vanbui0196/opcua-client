@@ -1,16 +1,18 @@
 #include <open62541/client.h>
 #include <open62541/client_config_default.h>
 #include <open62541/client_highlevel.h>
-#include <open62541/client_highlevel_async.h>
+#include <open62541/client_subscriptions.h>
 #include <open62541/plugin/log_stdout.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <array>
+#include <atomic>
 #include <functional>
 #include <iomanip>
 #include <iostream>
+#include <mutex>
 #include <span>
 #include <string>
 #include <string_view>
@@ -41,150 +43,239 @@ static void stopHandler(int sign) {
     running = false;
 }
 
-// structure for holding data of reading
-typedef struct {
-    std::string rawDataString;
-    std::vector<UA_Byte> signature;
-    bool isValid;
-} SensorData_t;
+// Structure for holding sensor data with thread safety
+class SensorDataContainer {
+   private:
+    mutable std::mutex mtx_;
+    std::string rawDataString_;
+    std::vector<uint8_t> signature_;
+    std::atomic<bool> rawDataUpdated_{false};
+    std::atomic<bool> signatureUpdated_{false};
+    std::atomic<bool> dataReady_{false};
+
+   public:
+    void updateRawData(const std::string &data) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        rawDataString_ = data;
+        rawDataUpdated_ = true;
+        checkDataReady();
+    }
+
+    void updateSignature(const std::vector<uint8_t> &sig) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        signature_ = sig;
+        signatureUpdated_ = true;
+        checkDataReady();
+    }
+
+    bool isDataReady() const { return dataReady_.load(); }
+
+    std::pair<std::string, std::vector<uint8_t>> getData() {
+        std::lock_guard<std::mutex> lock(mtx_);
+        auto result = std::make_pair(rawDataString_, signature_);
+        // Reset flags after consuming data
+        rawDataUpdated_ = false;
+        signatureUpdated_ = false;
+        dataReady_ = false;
+        return result;
+    }
+
+   private:
+    void checkDataReady() {
+        if (rawDataUpdated_.load() && signatureUpdated_.load()) {
+            dataReady_ = true;
+        }
+    }
+};
+
+// Global sensor data container
+static SensorDataContainer g_sensorData;
+
+// Global signature handler and crypto objects
+static CertParser *g_cert = nullptr;
+static MLDSA<ParamSet_87> *g_sigHndl = nullptr;
+static std::array<uint8_t, ParamSet_87::CRYPTO_PUBLICKEYBYTES> g_publicKey;
 
 /**
- * @brief reading the raw value
- *
- * @param client pointer to the client reading
- * @param rawDataNodeId node id of the raw data
- * @param transsmitedData string will holding the value
- * @return UA_StatusCode status return value
+ * @brief Callback for raw data changes
  */
-UA_StatusCode fetchRawValue(UA_Client *client, UA_NodeId rawDataNodeId,
-                            ReceivingDataType &transsmitedData) {
-    UA_StatusCode return_status = UA_STATUSCODE_BAD;
-    // Check of the data is the transmit data
-    if (std::holds_alternative<std::string>(transsmitedData)) {
-        std::string &rawData = std::get<std::string>(transsmitedData);
-
-        // Create the variant for reading
-        UA_Variant data_from_tcp;
-        UA_Variant_init(&data_from_tcp);
-
-        // Read the server value attribute
-        return_status =
-            UA_Client_readValueAttribute(client, rawDataNodeId, &data_from_tcp);
-
-        if ((UA_STATUSCODE_GOOD == return_status) &&
-            data_from_tcp.type == &UA_TYPES[UA_TYPES_STRING]) {
-            UA_String *transmitString = (UA_String *)data_from_tcp.data;
-            // load transmitted data into the string
-            rawData =
-                std::string(reinterpret_cast<char *>(transmitString->data),
+static void rawDataChangeCallback(UA_Client *client, UA_UInt32 subId,
+                                  void *subContext, UA_UInt32 monId,
+                                  void *monContext, UA_DataValue *value) {
+    if (value->hasValue && value->value.type == &UA_TYPES[UA_TYPES_STRING]) {
+        UA_String *transmitString = (UA_String *)value->value.data;
+        std::string rawData(reinterpret_cast<char *>(transmitString->data),
                             transmitString->length);
-        }
-        // clear the variant
-        UA_Variant_clear(&data_from_tcp);
+
+        g_sensorData.updateRawData(rawData);
+
+        UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                    "Raw data updated: %.*s", (int)transmitString->length,
+                    transmitString->data);
     } else {
-        return_status = UA_STATUSCODE_BAD;
+        UA_LOG_WARNING(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                       "Invalid raw data received");
     }
-    return return_status;
 }
 
 /**
- * @brief Reading the signature
- *
- * @param client client id
- * @param sigNodeId nodeid of the signature
- * @param sigData
- * @return UA_StatusCode
+ * @brief Callback for signature changes
  */
-UA_StatusCode fetchSignature(UA_Client *client, UA_NodeId sigNodeId,
-                             ReceivingDataType &sigData) {
-    UA_StatusCode return_status = UA_STATUSCODE_BAD;
-    if (std::holds_alternative<std::vector<uint8_t>>(sigData)) {
-        UA_Variant dataVariant;
-        UA_Variant_init(&dataVariant);
+static void signatureChangeCallback(UA_Client *client, UA_UInt32 subId,
+                                    void *subContext, UA_UInt32 monId,
+                                    void *monContext, UA_DataValue *value) {
+    if (value->hasValue && value->value.type == &UA_TYPES[UA_TYPES_BYTE] &&
+        !UA_Variant_isScalar(&value->value)) {
+        UA_Byte *dataPtr = (UA_Byte *)value->value.data;
+        size_t sigLength = value->value.arrayLength;
 
-        // Get the vector reference
-        std::vector<uint8_t> &signatureRef =
-            std::get<std::vector<uint8_t>>(sigData);
+        std::vector<uint8_t> signature(dataPtr, dataPtr + sigLength);
+        g_sensorData.updateSignature(signature);
 
-        // Read the value from opc ua
-        return_status =
-            UA_Client_readValueAttribute(client, sigNodeId, &dataVariant);
-
-        if ((UA_STATUSCODE_GOOD == return_status) &&
-            (dataVariant.type == &UA_TYPES[UA_TYPES_BYTE])) {
-            // Only process when data is
-            if (false == UA_Variant_isScalar(&dataVariant)) {
-                // get the data and length
-                UA_Byte *dataPtr = (UA_Byte *)dataVariant.data;
-                size_t sigLength = dataVariant.arrayLength;
-
-                // return to main buffer
-                signatureRef =
-                    std::vector<UA_Byte>(dataPtr, dataPtr + sigLength);
-            } else {
-                // Do nothing -> since this is the case that isn't expected
-            }
-        } else {
-            // Clear the vector since there are nothing to read
-            signatureRef.clear();
-        }
+        UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                    "Signature updated (length: %lu)", sigLength);
+    } else {
+        UA_LOG_WARNING(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                       "Invalid signature data received");
     }
-    return return_status;
 }
 
-typedef struct {
-    UA_NodeId id;
-    ReceivingDataType data;
-    std::function<UA_StatusCode(UA_Client *, UA_NodeId, ReceivingDataType &)>
-        fn_ptr;
-} UA_NodeData_t;
+/**
+ * @brief Process and verify sensor data when both raw data and signature are
+ * available
+ */
+void processSensorData() {
+    auto [rawDataString, signature] = g_sensorData.getData();
 
-UA_NodeData_t UA_Client_Node[]{
-    /* Raw Data from String */
-    {.id = UA_NODEID_STRING(
-         1, const_cast<char *>("current.sensor.rawdata.string")),
-     .data = std::string{},
-     .fn_ptr = fetchRawValue},
-    /* Signature node */
-    {
-        .id =
-            UA_NODEID_STRING(1, const_cast<char *>("current.sensor.signature")),
-        .data = std::vector<uint8_t>{},
-        .fn_ptr = fetchSignature,
-    }};
+    if (rawDataString.empty() || signature.empty()) {
+        UA_LOG_WARNING(
+            UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+            "Incomplete data received (raw: %lu bytes, sig: %lu bytes)",
+            rawDataString.size(), signature.size());
+        return;
+    }
 
-SensorData_t OpcUA_Client_ReadData(UA_Client *client) {
-    SensorData_t readingResult;
-    bool dataValid{true};
+    // Perform signature verification
+    std::array<uint8_t, 128> msgHashing;
+    msgHashing.fill(0);
 
-    UA_NodeId stringNodeId = UA_NODEID_STRING(
+    std::span<uint8_t> dataIn(
+        reinterpret_cast<uint8_t *>(const_cast<char *>(rawDataString.data())),
+        rawDataString.size());
+
+    keccak_state state;
+    shake128_init(&state);
+    shake128_absorb(&state, dataIn.data(), dataIn.size());
+    shake128_finalize(&state);
+    shake128_squeeze(msgHashing.data(), 128, &state);
+
+    int sigVerifyResult =
+        g_sigHndl->Verify(signature.data(), signature.size(),    // signature
+                          msgHashing.data(), msgHashing.size(),  // message
+                          nullptr, 0,  // no context needed
+                          g_publicKey  // pubkey
+        );
+
+    // Display results
+    std::cout << "Sensor value: " << rawDataString << std::endl;
+    std::cout << "Signature validity: ";
+
+    if (0 == sigVerifyResult) {
+        std::cout
+            << "\033[1;32m";  // Color print (only in UNIX) -> BOLD + GREEN
+        std::cout << "SIGNATURE VALID";
+        std::cout << "\033[0m";  // back to normal Text
+        std::cout << std::endl;
+    } else {
+        std::cout << "\033[1;31m";  // Color print (only in UNIX) -> BOLD + RED
+        std::cout << "SIGNATURE INVALID";
+        std::cout << "\033[0m";  // back to normal text
+        std::cout << std::endl;
+    }
+
+    std::cout << "\n" << std::endl;
+}
+
+/**
+ * @brief Setup subscriptions for both raw data and signature
+ */
+UA_StatusCode setupSubscriptions(UA_Client *client) {
+    UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                "Setting up subscriptions...");
+
+    // Create subscription
+    UA_CreateSubscriptionRequest request =
+        UA_CreateSubscriptionRequest_default();
+    request.requestedPublishingInterval = 100.0;  // 100ms publishing interval
+    request.requestedMaxKeepAliveCount = 10;
+    request.requestedLifetimeCount = 30;
+    request.priority = 1;
+
+    UA_CreateSubscriptionResponse response =
+        UA_Client_Subscriptions_create(client, request, NULL, NULL, NULL);
+
+    if (response.responseHeader.serviceResult != UA_STATUSCODE_GOOD) {
+        UA_LOG_ERROR(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                     "Failed to create subscription: %s",
+                     UA_StatusCode_name(response.responseHeader.serviceResult));
+        return response.responseHeader.serviceResult;
+    }
+
+    UA_UInt32 subscriptionId = response.subscriptionId;
+    UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                "Subscription created with ID: %u", subscriptionId);
+
+    // Setup monitored item for raw data
+    UA_NodeId rawDataNodeId = UA_NODEID_STRING(
         1, const_cast<char *>("current.sensor.rawdata.string"));
+
+    UA_MonitoredItemCreateRequest rawDataMonRequest =
+        UA_MonitoredItemCreateRequest_default(rawDataNodeId);
+    rawDataMonRequest.requestedParameters.samplingInterval =
+        50.0;  // 50ms sampling
+    rawDataMonRequest.requestedParameters.queueSize = 5;
+    rawDataMonRequest.requestedParameters.discardOldest = true;
+
+    UA_MonitoredItemCreateResult rawDataMonResponse =
+        UA_Client_MonitoredItems_createDataChange(
+            client, subscriptionId, UA_TIMESTAMPSTORETURN_BOTH,
+            rawDataMonRequest, NULL, rawDataChangeCallback, NULL);
+
+    if (rawDataMonResponse.statusCode != UA_STATUSCODE_GOOD) {
+        UA_LOG_ERROR(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                     "Failed to create raw data monitored item: %s",
+                     UA_StatusCode_name(rawDataMonResponse.statusCode));
+        return rawDataMonResponse.statusCode;
+    }
+
+    // Setup monitored item for signature
     UA_NodeId signatureNodeId =
         UA_NODEID_STRING(1, const_cast<char *>("current.sensor.signature"));
 
-    ReceivingDataType rawData = std::string{};
-    UA_StatusCode status = fetchRawValue(client, stringNodeId, rawData);
+    UA_MonitoredItemCreateRequest sigMonRequest =
+        UA_MonitoredItemCreateRequest_default(signatureNodeId);
+    sigMonRequest.requestedParameters.samplingInterval = 50.0;  // 50ms sampling
+    sigMonRequest.requestedParameters.queueSize = 5;
+    sigMonRequest.requestedParameters.discardOldest = true;
 
-    // Coppy the data back to the value
-    if ((status == UA_STATUSCODE_GOOD) &&
-        std::holds_alternative<std::string>(rawData)) {
-        // Fetch the data back to the std::string
-        readingResult.rawDataString = std::get<std::string>(rawData);
-    } else {
-        dataValid = false;
+    UA_MonitoredItemCreateResult sigMonResponse =
+        UA_Client_MonitoredItems_createDataChange(
+            client, subscriptionId, UA_TIMESTAMPSTORETURN_BOTH, sigMonRequest,
+            NULL, signatureChangeCallback, NULL);
+
+    if (sigMonResponse.statusCode != UA_STATUSCODE_GOOD) {
+        UA_LOG_ERROR(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                     "Failed to create signature monitored item: %s",
+                     UA_StatusCode_name(sigMonResponse.statusCode));
+        return sigMonResponse.statusCode;
     }
 
-    ReceivingDataType sigData = std::vector<uint8_t>{};
-    status = fetchSignature(client, signatureNodeId, sigData);
-    if ((status == UA_STATUSCODE_GOOD) &&
-        (std::holds_alternative<std::vector<uint8_t>>(sigData))) {
-        readingResult.signature = std::get<std::vector<UA_Byte>>(sigData);
-    } else {
-        dataValid = false;
-    }
+    UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                "Successfully created monitored items (Raw: %u, Signature: %u)",
+                rawDataMonResponse.monitoredItemId,
+                sigMonResponse.monitoredItemId);
 
-    readingResult.isValid = dataValid;
-    return readingResult;
+    return UA_STATUSCODE_GOOD;
 }
 
 int main(int argc, char *argv[]) {
@@ -218,81 +309,56 @@ int main(int argc, char *argv[]) {
     }
 
     UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
-                "Connectted to server: %s\n", serverUrl);
+                "Connected to server: %s\n", serverUrl);
 
-    // Read the certificate:
-    CertParser cert{
-        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_44/certificate.der"};
-    MLDSA<ParamSet_44> sigHndl;
+    // Initialize certificate and signature handler
+    g_cert = new CertParser(
+        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_87/certificate.der");
+    g_sigHndl = new MLDSA<ParamSet_87>();
 
-    /* Temporary hash value */
-    std::array<uint8_t, 128> msgHashing;
-    std::array<uint8_t, ParamSet_44::CRYPTO_PUBLICKEYBYTES> publicKey;
-
-    // Certificate validation failture -> not allowing server to run
-    if (false == cert.certIsValid()) {
+    // Certificate validation failure -> not allowing client to run
+    if (false == g_cert->certIsValid()) {
+        UA_LOG_ERROR(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                     "Certificate validation failed. Exiting...");
         running = false;
     } else {
-        // Initialze hash value to zero
-        msgHashing.fill(0);
-
         // Copy public key to the array
-        for (size_t i = 0; i < cert.publicKey.size(); i++) {
-            publicKey.at(i) = cert.publicKey.at(i);
+        for (size_t i = 0; i < g_cert->publicKey.size(); i++) {
+            g_publicKey.at(i) = g_cert->publicKey.at(i);
+        }
+
+        UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
+                    "Certificate validated successfully");
+    }
+
+    // Setup subscriptions
+    if (running) {
+        status = setupSubscriptions(client);
+        if (status != UA_STATUSCODE_GOOD) {
+            running = false;
         }
     }
 
-    keccak_state state;
-
+    // Main event loop
     while (running) {
-        SensorData_t data = OpcUA_Client_ReadData(client);
+        // Process OPC UA events (subscriptions)
+        UA_Client_run_iterate(client, 1000);  // 100ms timeout
 
-        std::span<uint8_t> dataIn(
-            reinterpret_cast<uint8_t *>(data.rawDataString.data()),
-            data.rawDataString.size());
-
-        shake128_init(&state);
-
-        // shake absorb state
-        shake128_absorb(&state, dataIn.data(), dataIn.size());
-
-        // finalize the shake
-        shake128_finalize(&state);
-
-        // Get the value of the shake128 function
-        shake128_squeeze(msgHashing.data(), 128, &state);
-
-        int sigVerifyResult = sigHndl.Verify(
-            data.signature.data(), data.signature.size(),  // signature
-            msgHashing.data(), msgHashing.size(),          // message
-            nullptr, 0,                                    // no context needed
-            publicKey                                      // pubkey
-        );
-
-        std::cout << "Sensor value: " << data.rawDataString << std::endl;
-        std::cout << "Signature validity: ";
-
-        if (0 == sigVerifyResult) {
-            std::cout
-                << "\033[1;32m";  // Color print (only in UNIX) -> BOLD + CYAN
-            std::cout << "SIGNATURE VALID";
-            std::cout << "\033[0m";  // back to nornal Text
-            std::cout << std::endl;
-        } else {
-            std::cout
-                << "\033[1;31m";  // Color print (only in UNIX) -> BOLD + RED
-            std::cout << "SIGNATURE INVALID";
-            std::cout << "\033[0m";  // back to normal tex
-            std::cout << std::endl;
+        // Check if we have complete sensor data to process
+        if (g_sensorData.isDataReady()) {
+            processSensorData();
         }
 
-        std::cout << "\n\n" << std::endl;
-
-        std::this_thread::sleep_for(4s);
+        // Small sleep to prevent busy waiting
+        std::this_thread::sleep_for(100ms);
     }
 
+    // Cleanup
     UA_Client_disconnect(client);
     UA_Client_delete(client);
+
+    delete g_cert;
+    delete g_sigHndl;
 
     return EXIT_SUCCESS;
 }
