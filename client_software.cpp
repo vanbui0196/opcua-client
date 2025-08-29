@@ -9,6 +9,7 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <functional>
 #include <iomanip>
 #include <iostream>
@@ -26,11 +27,35 @@ extern "C" {
 }
 #include "mldsa.h"
 
+std::atomic<long> measure_counter{1};
 using namespace std::literals;
 
 using ReceivingDataType = std::variant<std::vector<uint8_t>, std::string>;
 
 static volatile UA_Boolean running = true;
+
+std::string get_current_time_us() {
+    auto now = std::chrono::system_clock::now();
+    auto time_t = std::chrono::system_clock::to_time_t(now);
+    auto us = std::chrono::duration_cast<std::chrono::microseconds>(
+                  now.time_since_epoch()) %
+              1000000;
+
+    std::ostringstream oss;
+    oss << "[" << std::put_time(std::localtime(&time_t), "%H:%M:%S");
+    oss << "." << std::setfill('0') << std::setw(6) << us.count() << "]";
+
+    return oss.str();
+}
+
+std::string signing_time;
+
+//=============================
+// MEASUREMENT PURPOSE
+//=============================
+std::chrono::_V2::system_clock::time_point signing_start_time;
+int64_t signing_timestamp;
+//=======================
 
 /**
  * @brief Signal handling
@@ -93,8 +118,8 @@ static SensorDataContainer g_sensorData;
 
 // Global signature handler and crypto objects
 static CertParser *g_cert = nullptr;
-static MLDSA<ParamSet_87> *g_sigHndl = nullptr;
-static std::array<uint8_t, ParamSet_87::CRYPTO_PUBLICKEYBYTES> g_publicKey;
+static MLDSA<ParamSet_44> *g_sigHndl = nullptr;
+static std::array<uint8_t, ParamSet_44::CRYPTO_PUBLICKEYBYTES> g_publicKey;
 
 /**
  * @brief Callback for raw data changes
@@ -107,6 +132,17 @@ static void rawDataChangeCallback(UA_Client *client, UA_UInt32 subId,
         std::string rawData(reinterpret_cast<char *>(transmitString->data),
                             transmitString->length);
 
+        // ==================== signature mesurement  ==============
+
+        signing_start_time = std::chrono::high_resolution_clock::now();
+        signing_timestamp =
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                signing_start_time.time_since_epoch())
+                .count();
+        signing_time = get_current_time_us();
+        signing_time += " ";
+        signing_time += std::to_string(signing_timestamp);
+        // ==========================================================
         g_sensorData.updateRawData(rawData);
 
         UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT,
@@ -128,6 +164,18 @@ static void signatureChangeCallback(UA_Client *client, UA_UInt32 subId,
         !UA_Variant_isScalar(&value->value)) {
         UA_Byte *dataPtr = (UA_Byte *)value->value.data;
         size_t sigLength = value->value.arrayLength;
+
+        // // ==================== signature mesurement  ==============
+
+        // signing_start_time = std::chrono::high_resolution_clock::now();
+        // signing_timestamp =
+        //     std::chrono::duration_cast<std::chrono::microseconds>(
+        //         signing_start_time.time_since_epoch())
+        //         .count();
+        // signing_time = get_current_time_us();
+        // signing_time += " ";
+        // signing_time += std::to_string(signing_timestamp);
+        // // ==========================================================
 
         std::vector<uint8_t> signature(dataPtr, dataPtr + sigLength);
         g_sensorData.updateSignature(signature);
@@ -177,7 +225,13 @@ void processSensorData() {
         );
 
     // Display results
-    std::cout << "Sensor value: " << rawDataString << std::endl;
+    UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT, "Raw data updated: %.*s",
+                (int)rawDataString.length(), rawDataString.data());
+    std::cout << "[Message][Measure Part] Signature Receiving Time: "
+              << signing_time << " current counter: " << measure_counter
+              << std::endl;
+    measure_counter++;
+
     std::cout << "Signature validity: ";
 
     if (0 == sigVerifyResult) {
@@ -284,7 +338,7 @@ int main(int argc, char *argv[]) {
     signal(SIGTERM, stopHandler);
 
     // Define the server URL
-    const char *serverUrl = "opc.tcp://192.168.178.93:4840";
+    const char *serverUrl = "opc.tcp://10.45.0.2:4840";
     if (argc > 1) {
         serverUrl = argv[1];
     }
@@ -313,8 +367,8 @@ int main(int argc, char *argv[]) {
 
     // Initialize certificate and signature handler
     g_cert = new CertParser(
-        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_87/certificate.der");
-    g_sigHndl = new MLDSA<ParamSet_87>();
+        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_44/certificate.der");
+    g_sigHndl = new MLDSA<ParamSet_44>();
 
     // Certificate validation failure -> not allowing client to run
     if (false == g_cert->certIsValid()) {
@@ -342,7 +396,7 @@ int main(int argc, char *argv[]) {
     // Main event loop
     while (running) {
         // Process OPC UA events (subscriptions)
-        UA_Client_run_iterate(client, 1000);  // 100ms timeout
+        UA_Client_run_iterate(client, 100);  // 100ms timeout
 
         // Check if we have complete sensor data to process
         if (g_sensorData.isDataReady()) {
@@ -350,7 +404,7 @@ int main(int argc, char *argv[]) {
         }
 
         // Small sleep to prevent busy waiting
-        std::this_thread::sleep_for(100ms);
+        std::this_thread::sleep_for(10ms);
     }
 
     // Cleanup
