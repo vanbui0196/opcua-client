@@ -118,8 +118,8 @@ static SensorDataContainer g_sensorData;
 
 // Global signature handler and crypto objects
 static CertParser *g_cert = nullptr;
-static MLDSA<ParamSet_44> *g_sigHndl = nullptr;
-static std::array<uint8_t, ParamSet_44::CRYPTO_PUBLICKEYBYTES> g_publicKey;
+static MLDSA<ParamSet_87> *g_sigHndl = nullptr;
+static std::array<uint8_t, ParamSet_87::CRYPTO_PUBLICKEYBYTES> g_publicKey;
 
 /**
  * @brief Callback for raw data changes
@@ -132,16 +132,16 @@ static void rawDataChangeCallback(UA_Client *client, UA_UInt32 subId,
         std::string rawData(reinterpret_cast<char *>(transmitString->data),
                             transmitString->length);
 
-        // ==================== signature mesurement  ==============
+        // ==================== raw data string mesurement  ==============
 
-        signing_start_time = std::chrono::high_resolution_clock::now();
-        signing_timestamp =
-            std::chrono::duration_cast<std::chrono::microseconds>(
-                signing_start_time.time_since_epoch())
-                .count();
-        signing_time = get_current_time_us();
-        signing_time += " ";
-        signing_time += std::to_string(signing_timestamp);
+        // signing_start_time = std::chrono::high_resolution_clock::now();
+        // signing_timestamp =
+        //     std::chrono::duration_cast<std::chrono::microseconds>(
+        //         signing_start_time.time_since_epoch())
+        //         .count();
+        // signing_time = get_current_time_us();
+        // signing_time += " ";
+        // signing_time += std::to_string(signing_timestamp);
         // ==========================================================
         g_sensorData.updateRawData(rawData);
 
@@ -167,14 +167,14 @@ static void signatureChangeCallback(UA_Client *client, UA_UInt32 subId,
 
         // // ==================== signature mesurement  ==============
 
-        // signing_start_time = std::chrono::high_resolution_clock::now();
-        // signing_timestamp =
-        //     std::chrono::duration_cast<std::chrono::microseconds>(
-        //         signing_start_time.time_since_epoch())
-        //         .count();
-        // signing_time = get_current_time_us();
-        // signing_time += " ";
-        // signing_time += std::to_string(signing_timestamp);
+        signing_start_time = std::chrono::high_resolution_clock::now();
+        signing_timestamp =
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                signing_start_time.time_since_epoch())
+                .count();
+        signing_time = get_current_time_us();
+        signing_time += " ";
+        signing_time += std::to_string(signing_timestamp);
         // // ==========================================================
 
         std::vector<uint8_t> signature(dataPtr, dataPtr + sigLength);
@@ -227,7 +227,7 @@ void processSensorData() {
     // Display results
     UA_LOG_INFO(UA_Log_Stdout, UA_LOGCATEGORY_CLIENT, "Raw data updated: %.*s",
                 (int)rawDataString.length(), rawDataString.data());
-    std::cout << "[Message][Measure Part] Signature Receiving Time: "
+    std::cout << "[Signature][Measure Part] Signature Receiving Time: "
               << signing_time << " current counter: " << measure_counter
               << std::endl;
     measure_counter++;
@@ -367,8 +367,8 @@ int main(int argc, char *argv[]) {
 
     // Initialize certificate and signature handler
     g_cert = new CertParser(
-        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_44/certificate.der");
-    g_sigHndl = new MLDSA<ParamSet_44>();
+        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_87/certificate.der");
+    g_sigHndl = new MLDSA<ParamSet_87>();
 
     // Certificate validation failure -> not allowing client to run
     if (false == g_cert->certIsValid()) {
