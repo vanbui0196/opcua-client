@@ -118,8 +118,8 @@ static SensorDataContainer g_sensorData;
 
 // Global signature handler and crypto objects
 static CertParser *g_cert = nullptr;
-static MLDSA<ParamSet_87> *g_sigHndl = nullptr;
-static std::array<uint8_t, ParamSet_87::CRYPTO_PUBLICKEYBYTES> g_publicKey;
+static MLDSA<ParamSet_65> *g_sigHndl = nullptr;
+static std::array<uint8_t, ParamSet_65::CRYPTO_PUBLICKEYBYTES> g_publicKey;
 
 /**
  * @brief Callback for raw data changes
@@ -163,7 +163,9 @@ static void signatureChangeCallback(UA_Client *client, UA_UInt32 subId,
     if (value->hasValue && value->value.type == &UA_TYPES[UA_TYPES_BYTE] &&
         !UA_Variant_isScalar(&value->value)) {
         UA_Byte *dataPtr = (UA_Byte *)value->value.data;
-        size_t sigLength = value->value.arrayLength;
+        // modify this line for changing the signature size
+        // size_t sigLength = value->value.arrayLength;
+        size_t sigLength = ParamSet_65::CRYPTO_BYTES;
 
         // // ==================== signature mesurement  ==============
 
@@ -260,10 +262,10 @@ UA_StatusCode setupSubscriptions(UA_Client *client) {
     // Create subscription
     UA_CreateSubscriptionRequest request =
         UA_CreateSubscriptionRequest_default();
-    request.requestedPublishingInterval = 100.0;  // 100ms publishing interval
-    request.requestedMaxKeepAliveCount = 10;
-    request.requestedLifetimeCount = 30;
-    request.priority = 1;
+    request.requestedPublishingInterval = 1.0;  // 20ms publishing interval
+    request.requestedMaxKeepAliveCount = 3;
+    request.requestedLifetimeCount = 10;
+    request.priority = 255;
 
     UA_CreateSubscriptionResponse response =
         UA_Client_Subscriptions_create(client, request, NULL, NULL, NULL);
@@ -286,8 +288,8 @@ UA_StatusCode setupSubscriptions(UA_Client *client) {
     UA_MonitoredItemCreateRequest rawDataMonRequest =
         UA_MonitoredItemCreateRequest_default(rawDataNodeId);
     rawDataMonRequest.requestedParameters.samplingInterval =
-        50.0;  // 50ms sampling
-    rawDataMonRequest.requestedParameters.queueSize = 5;
+        0.0;  // 50ms sampling
+    rawDataMonRequest.requestedParameters.queueSize = 1;
     rawDataMonRequest.requestedParameters.discardOldest = true;
 
     UA_MonitoredItemCreateResult rawDataMonResponse =
@@ -308,8 +310,8 @@ UA_StatusCode setupSubscriptions(UA_Client *client) {
 
     UA_MonitoredItemCreateRequest sigMonRequest =
         UA_MonitoredItemCreateRequest_default(signatureNodeId);
-    sigMonRequest.requestedParameters.samplingInterval = 50.0;  // 50ms sampling
-    sigMonRequest.requestedParameters.queueSize = 5;
+    sigMonRequest.requestedParameters.samplingInterval = 0.0;  // 20ms sampling
+    sigMonRequest.requestedParameters.queueSize = 1;
     sigMonRequest.requestedParameters.discardOldest = true;
 
     UA_MonitoredItemCreateResult sigMonResponse =
@@ -345,7 +347,21 @@ int main(int argc, char *argv[]) {
 
     // Create the client
     UA_Client *client = UA_Client_new();
-    UA_ClientConfig_setDefault(UA_Client_getConfig(client));
+    UA_ClientConfig *config = UA_Client_getConfig(client);
+
+    UA_ClientConfig_setDefault(config);
+
+    // set the send and buffer size as 64kb (same as default)
+    // config->localConnectionConfig.sendBufferSize = 65536;
+    // config->localConnectionConfig.recvBufferSize = 65536;
+
+    // // set identical message size with the server
+    // config->localConnectionConfig.localMaxMessageSize = 262144;
+    // config->localConnectionConfig.remoteMaxMessageSize = 262144;
+
+    // // set the same the configuration as the servers
+    // config->localConnectionConfig.localMaxChunkCount = 8;
+    // config->localConnectionConfig.remoteMaxChunkCount = 8;
 
     // Connect client to server
     UA_StatusCode status = UA_Client_connect(client, serverUrl);
@@ -367,8 +383,8 @@ int main(int argc, char *argv[]) {
 
     // Initialize certificate and signature handler
     g_cert = new CertParser(
-        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_87/certificate.der");
-    g_sigHndl = new MLDSA<ParamSet_87>();
+        "/home/vanbu/KeyAndCertificate/OpcUA/mldsa_65/certificate.der");
+    g_sigHndl = new MLDSA<ParamSet_65>();
 
     // Certificate validation failure -> not allowing client to run
     if (false == g_cert->certIsValid()) {
@@ -396,15 +412,12 @@ int main(int argc, char *argv[]) {
     // Main event loop
     while (running) {
         // Process OPC UA events (subscriptions)
-        UA_Client_run_iterate(client, 100);  // 100ms timeout
+        UA_Client_run_iterate(client, 1);
 
-        // Check if we have complete sensor data to process
+        // check if data is ready for response
         if (g_sensorData.isDataReady()) {
             processSensorData();
         }
-
-        // Small sleep to prevent busy waiting
-        std::this_thread::sleep_for(10ms);
     }
 
     // Cleanup

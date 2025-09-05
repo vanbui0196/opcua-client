@@ -4,6 +4,12 @@ project(ClientOpcUa VERSION 1.0.0
     LANGUAGES C CXX        
 )
 
+# Set a default build type if none was specified
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  message(STATUS "Setting build type to 'Release' as default.")
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
+endif()
+
 set(BUILD_OUT_NAME "client")
 
 set(CMAKE_C_STANDARD 17)
